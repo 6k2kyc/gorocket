@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<title>GoRocket 에비오닉스 — 회로도 · PCB 3D · 지상국 시뮬레이터</title>
+<meta name="claude:search" content="로켓 에비오닉스 회로도 원형 PCB 3D 레이어 뷰어 LoRa 지상국 시뮬레이터 낙하산 사출 Raspberry Pi Pico E22-900T22S BMP390 WT901 MG90S 18650">
+<style>
+:root{
+  --bg:#0b0f17;--panel:#111826;--panel2:#0e1521;--line:#223049;--line2:#2c3b57;
+  --text:#e8edf6;--text2:#a2afc6;--text3:#6f7c95;
+  --accent:#3f6fd8;--accent-t:#8fb0ff;--amber:#f2b134;--red:#d9483b;
+  --good:#0aac23;--warn:#fbb315;--serious:#f18a59;--crit:#dc3c3d;
+  --series1:#338ced;--grid:#1c2638;
+  --sch-bg:#0e131c;--sch-frame:#26324a;--sch-frame-fill:#111827;--sch-title:#a9c1ef;--sch-mute:#7c8aa5;--sch-sym:#dfe5ef;
+  --sch-body:#172133;--sch-body2:#1b2638;--sch-wire:#5aa9ff;--sch-ref:#ffffff;--sch-val:#a7b4ca;--sch-pname:#cdd6e6;
+  --sch-lbl:#f2b134;--sch-lbl-bg:#2a2210;--sch-lbl-t:#ffd27a;--sch-pwr:#ff6b5b;--sch-pwr-bg:#2b1412;--sch-pwr-t:#ff9b8f;--hl:#ffd84a;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:where(:not([data-theme="dark"])){
+    --bg:#f3f6fb;--panel:#ffffff;--panel2:#f7f9fc;--line:#dbe2ee;--line2:#c9d3e3;
+    --text:#111827;--text2:#4b5870;--text3:#7a879d;--accent:#2f5fc8;--accent-t:#2f5fc8;
+    --series1:#257de0;--grid:#e6ebf3;
+    --sch-bg:#ffffff;--sch-frame:#cfd8e6;--sch-frame-fill:#fbfcfe;--sch-title:#1f3f86;--sch-mute:#6b778c;--sch-sym:#1d2433;
+    --sch-body:#f4f7fc;--sch-body2:#eef2f8;--sch-wire:#1f6fd1;--sch-ref:#0b1220;--sch-val:#4b5870;--sch-pname:#2a3448;
+    --sch-lbl:#c98a00;--sch-lbl-bg:#fff6df;--sch-lbl-t:#7a5200;--sch-pwr:#d23b2c;--sch-pwr-bg:#fdecea;--sch-pwr-t:#a8271b;--hl:#e08a00;
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f3f6fb;--panel:#ffffff;--panel2:#f7f9fc;--line:#dbe2ee;--line2:#c9d3e3;
+  --text:#111827;--text2:#4b5870;--text3:#7a879d;--accent:#2f5fc8;--accent-t:#2f5fc8;
+  --series1:#257de0;--grid:#e6ebf3;
+  --sch-bg:#ffffff;--sch-frame:#cfd8e6;--sch-frame-fill:#fbfcfe;--sch-title:#1f3f86;--sch-mute:#6b778c;--sch-sym:#1d2433;
+  --sch-body:#f4f7fc;--sch-body2:#eef2f8;--sch-wire:#1f6fd1;--sch-ref:#0b1220;--sch-val:#4b5870;--sch-pname:#2a3448;
+  --sch-lbl:#c98a00;--sch-lbl-bg:#fff6df;--sch-lbl-t:#7a5200;--sch-pwr:#d23b2c;--sch-pwr-bg:#fdecea;--sch-pwr-t:#a8271b;--hl:#e08a00;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;font-size:14px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:10px 20px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.homelink{color:var(--text2);text-decoration:none;border:1px solid var(--line2);border-radius:10px;padding:7px 12px;font-weight:600;font-size:13px;white-space:nowrap}
+.homelink:hover{border-color:var(--accent);color:var(--text)}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#7a4fd8);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+.brand h1{font-size:17px;margin:0;font-weight:800;letter-spacing:-.2px}
+.brand p{margin:0;font-size:12px;color:var(--text2)}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:9px;cursor:pointer;color:var(--text2);font-weight:600;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
+.tabs button:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
+main{padding:16px 20px 40px}
+.tab{display:none}.tab.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.btn{border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;color:var(--text)}
+.btn:hover{border-color:var(--accent)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:6px 11px;border-radius:7px;cursor:pointer;color:var(--text2);font-weight:600;font-size:13px}
+.seg button.on{background:var(--accent);color:#fff}
+.muted{color:var(--text2)}.dim{color:var(--text3)}
+h2{font-size:15px;margin:0 0 8px}
+h3{font-size:12.5px;margin:0 0 8px;color:var(--text2);font-weight:700;letter-spacing:.2px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;padding:2px 9px;font-size:12px;color:var(--text2);background:var(--panel2)}
+.chip b{color:var(--text)}
+.chip .d{width:8px;height:8px;border-radius:50%}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}
+.kv dt{color:var(--text3)}.kv dd{margin:0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);font-size:12.5px;vertical-align:top}
+th{color:var(--text3);font-weight:600}
+
+/* ---------- schematic ---------- */
+.sch-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.sch-tools input{background:var(--panel);border:1px solid var(--line2);border-radius:9px;padding:7px 10px;min-width:230px}
+.sch-body{display:grid;grid-template-columns:1fr 330px;gap:12px}
+.sch-view{height:calc(100vh - 230px);min-height:480px;overflow:hidden;position:relative;border-radius:14px;border:1px solid var(--line);background:var(--sch-bg);touch-action:none;cursor:grab}
+.sch-view.drag{cursor:grabbing}
+.sch-view svg{width:100%;height:100%;display:block}
+.sch-hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--text3);pointer-events:none}
+.sch-side{padding:14px;overflow:auto;height:calc(100vh - 230px);min-height:480px}
+.sch-side .pins td:nth-child(3){font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px}
+.netlink{cursor:pointer;color:var(--accent-t);text-decoration:underline dotted}
+.blocks li{margin:0 0 7px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.spec{padding:12px 14px}.spec h4{margin:0 0 4px;font-size:13px}.spec p{margin:0;font-size:12.5px;color:var(--text2)}
+details.bom{margin-top:12px;padding:10px 14px}
+details.bom summary{cursor:pointer;font-weight:700}
+.sch{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:var(--sch-bg)}
+.sch .frame rect{fill:var(--sch-frame-fill);stroke:var(--sch-frame);stroke-width:1.2}
+.sch .ft{font-size:14px;font-weight:700;fill:var(--sch-title)}
+.sch .fn{font-size:11.5px;fill:var(--sch-mute)}
+.sch .s{stroke:var(--sch-sym);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sch .body{fill:var(--sch-body)}
+.sch .body.conn{fill:var(--sch-body2)}
+.sch .fillsym{fill:var(--sch-sym)}
+.sch .w{stroke:var(--sch-wire);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sch .dot{fill:var(--sch-wire)}
+.sch .ref{font-size:12.5px;font-weight:700;fill:var(--sch-ref)}
+.sch .val{font-size:11.5px;fill:var(--sch-val)}
+.sch .sub{font-size:11px;fill:var(--sch-mute)}
+.sch .pn{font-size:9.5px;fill:var(--sch-mute);font-family:ui-monospace,Menlo,Consolas,monospace}
+.sch .pnm{font-size:10.5px;fill:var(--sch-pname);font-family:ui-monospace,Menlo,Consolas,monospace}
+.sch .plus{font-size:12px;fill:var(--sch-sym)}
+.sch .lbl .flag{fill:var(--sch-lbl-bg);stroke:var(--sch-lbl);stroke-width:1.2}
+.sch .lbl text{font-size:11px;fill:var(--sch-lbl-t);font-family:ui-monospace,Menlo,Consolas,monospace}
+.sch .pwr .flag{fill:var(--sch-pwr-bg);stroke:var(--sch-pwr);stroke-width:1.2}
+.sch .pwr .bar{stroke:var(--sch-pwr);stroke-width:2.2}
+.sch .pwr text{font-size:11px;font-weight:700;fill:var(--sch-pwr-t);font-family:ui-monospace,Menlo,Consolas,monospace}
+.sch .gnd line{stroke:var(--sch-wire);stroke-width:1.6}
+.sch .nc line{stroke:var(--sch-mute);stroke-width:1.4}
+.sch .note{font-size:11.5px;fill:var(--sch-mute)}
+.sch .netnote{font-size:10.5px;fill:var(--sch-wire);font-family:ui-monospace,Menlo,Consolas,monospace}
+.sch .memo{font-size:13px;fill:var(--sch-val)}
+.sch .tb{font-size:12px;fill:var(--sch-mute)}
+.sch .comp{cursor:pointer}
+.sch [data-net]{cursor:pointer}
+.sch.hlmode .w,.sch.hlmode .pinl line,.sch.hlmode .lbl,.sch.hlmode .pwr,.sch.hlmode .gnd{opacity:.25}
+.sch.hlmode .hl,.sch.hlmode .hl line{opacity:1!important;stroke:var(--hl)!important}
+.sch.hlmode g.hl text{fill:var(--hl)!important}
+.sch.hlmode g.hl .flag{stroke:var(--hl)!important}
+.sch .comp.sel .body{stroke:var(--hl);stroke-width:2.6}
+.sch .comp.sel .ref{fill:var(--hl)}
+
+/* ---------- PCB ---------- */
+.pcb-body{display:grid;grid-template-columns:1fr 340px;gap:12px}
+.pcb-view{position:relative;height:calc(100vh - 150px);min-height:520px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--panel2)}
+.pcb-view canvas{width:100%;height:100%;display:block;touch-action:none}
+.viewbtns{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+.viewbtns .btn{padding:5px 10px;font-size:12.5px;background:color-mix(in srgb,var(--panel) 85%,transparent)}
+.tip{position:absolute;pointer-events:none;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font-size:12.5px;max-width:300px;display:none;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.tip b{font-size:13px}
+.pcb-side{display:flex;flex-direction:column;gap:10px;height:calc(100vh - 150px);min-height:520px;overflow:auto}
+.pcb-side .card{padding:12px 14px}
+.lrow{display:grid;grid-template-columns:16px 1fr auto auto;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.lrow:last-child{border-bottom:0}
+.sw{width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,.25)}
+.lrow .nm{font-size:13px;font-weight:600}.lrow .ds{font-size:11.5px;color:var(--text3)}
+.eye{border:1px solid var(--line2);background:var(--panel2);border-radius:7px;padding:2px 8px;font-size:12px;cursor:pointer}
+.eye.off{opacity:.4;text-decoration:line-through}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row label{display:inline-flex;gap:6px;align-items:center;font-size:13px;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stack{display:flex;flex-direction:column;gap:2px;font-size:11.5px}
+.stack div{display:flex;justify-content:space-between;border-radius:4px;padding:2px 8px}
+.drcok{display:flex;gap:10px;align-items:center}
+.drcok .big{font-size:22px;font-weight:800;color:var(--good)}
+
+/* ---------- ground station ---------- */
+.gs-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;margin-bottom:12px}
+.gs-bar .clock{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;min-width:120px}
+.state{font-weight:800;border-radius:8px;padding:5px 12px;font-size:14px;letter-spacing:.3px;border:1px solid var(--line2)}
+.link{display:inline-flex;align-items:center;gap:8px;font-size:13px}
+.bars{display:inline-flex;gap:2px;align-items:flex-end;height:16px}
+.bars i{width:4px;background:var(--line2);border-radius:1px}
+.bars i.on{background:var(--good)}
+.guide{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.guide span{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--text3);background:var(--panel)}
+.guide span.done{color:var(--good);border-color:color-mix(in srgb,var(--good) 55%,var(--line))}
+.guide span.now{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+.gs-grid{display:grid;grid-template-columns:330px 1fr 330px;gap:12px}
+.gs-att{padding:10px;display:flex;flex-direction:column;gap:8px}
+.attview{position:relative;height:330px;border-radius:10px;overflow:hidden;background:var(--panel2)}
+.attview canvas{width:100%;height:100%;display:block}
+.attov{position:absolute;left:10px;top:8px;font-size:12px;color:var(--text2);pointer-events:none}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+.tile{padding:10px 12px}
+.tile .k{font-size:12px;color:var(--text3)}
+.tile .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.tile .v small{font-size:13px;font-weight:600;color:var(--text2);margin-left:3px}
+.tile .s{font-size:11.5px;color:var(--text2)}
+.charts{display:flex;flex-direction:column;gap:8px}
+.chart{position:relative;height:150px;padding:6px 8px}
+.chart canvas{width:100%;height:100%;display:block}
+.chart .ct{position:absolute;left:14px;top:6px;font-size:12px;font-weight:700;color:var(--text2);pointer-events:none}
+.ctip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:6px 9px;font-size:12px;display:none;z-index:3;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.gs-cmd{padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.cmdgrp{border-top:1px solid var(--line);padding-top:10px}
+.cmdgrp:first-child{border-top:0;padding-top:0}
+.calrow{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;margin-bottom:6px}
+.calrow .t{font-size:13px;font-weight:600}.calrow .x{font-size:11.5px;color:var(--text3)}
+.st{font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;border:1px solid var(--line2);color:var(--text3)}
+.st.ok{color:var(--good);border-color:color-mix(in srgb,var(--good) 60%,var(--line))}
+.st.busy{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 60%,var(--line))}
+.armbtn{width:100%;padding:11px;font-size:15px;font-weight:800;border-radius:10px;cursor:pointer;border:2px solid var(--line2);background:var(--panel2)}
+.armbtn.armed{border-color:var(--crit);color:#fff;background:color-mix(in srgb,var(--crit) 70%,#000)}
+.armbtn.confirm{border-color:var(--warn);color:var(--warn)}
+.fire{position:relative;width:100%;height:64px;border-radius:12px;border:2px solid #7c1d1d;background:radial-gradient(circle at 50% 35%,#ff5b4d,#b51f1f 70%);color:#fff;font-size:17px;font-weight:900;letter-spacing:1px;cursor:pointer;overflow:hidden;user-select:none;-webkit-user-select:none}
+.fire[disabled]{filter:grayscale(.85);opacity:.5;cursor:not-allowed}
+.fire .prog{position:absolute;left:0;bottom:0;height:6px;background:#ffe14d;width:0}
+.fire small{display:block;font-size:11px;font-weight:600;letter-spacing:0;opacity:.9}
+.queue{font-size:12px;max-height:120px;overflow:auto}
+.queue div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dashed var(--line);padding:2px 0}
+.gs-bottom{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px;margin-top:12px}
+.log{padding:10px 12px;display:flex;flex-direction:column}
+.logbox{height:260px;overflow:auto;font-size:11.5px;background:var(--panel2);border-radius:8px;padding:6px 8px;border:1px solid var(--line)}
+.logbox div{white-space:nowrap}
+.logbox .tx{color:var(--amber)}.logbox .rx{color:var(--accent-t)}.logbox .bad{color:var(--crit)}
+.logbox .ev{color:var(--good)}
+.evlist{font-size:12.5px;max-height:150px;overflow:auto}
+.evlist div{display:flex;gap:8px;border-bottom:1px dashed var(--line);padding:3px 0}
+.evlist .tt{color:var(--text3);font-variant-numeric:tabular-nums;min-width:62px}
+.pkt td{font-size:11.5px;padding:3px 6px}
+.form .row{margin-bottom:8px}
+.form label.blk{display:block;font-size:12px;color:var(--text3);margin-bottom:3px}
+.form select{width:100%;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:6px 8px}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px}
+.switch input{width:34px;height:18px;accent-color:var(--accent)}
+.warnbox{font-size:12px;border-left:3px solid var(--warn);padding:4px 8px;background:color-mix(in srgb,var(--warn) 10%,transparent);border-radius:4px;color:var(--text)}
+.ld{display:grid;place-items:center;height:60vh;color:var(--text2)}
+@media (max-width:1250px){.gs-grid{grid-template-columns:1fr 1fr}.gs-main{grid-column:1/-1;order:-1}.gs-bottom{grid-template-columns:1fr}.grid4{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.sch-body,.pcb-body{grid-template-columns:1fr}.sch-side,.pcb-side{height:auto}.gs-grid{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.pcb-view{height:62vh}}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+<script src="../assets/vendor/three128/three.min.js"></script>
+<script src="../assets/vendor/three128/OrbitControls.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="homelink" href="../" title="테스트할 시스템 다시 고르기">← 처음 화면</a>
+  <div class="brand"><div class="logo">AV</div><div><h1>GoRocket 에비오닉스 rev.1</h1><p>교육용로켓 2팀 제어과 · 텔레메트리 + 낙하산 사출 비행 컴퓨터</p></div></div>
+  <nav class="tabs" role="tablist" aria-label="보기 선택">
+    <button role="tab" data-tab="sch" aria-selected="true">① 회로도</button>
+    <button role="tab" data-tab="pcb" aria-selected="false">② PCB 3D</button>
+    <button role="tab" data-tab="gs" aria-selected="false">③ 지상국 시뮬레이션</button>
+  </nav>
+</header>
+<main>
+<div id="loading" class="ld">설계 데이터를 불러오는 중…</div>
+
+<!-- ======================= schematic ======================= -->
+<section id="tab-sch" class="tab" role="tabpanel">
+  <div class="sch-tools">
+    <div class="seg" id="schSheet"><button data-s="fc" class="on">비행 컴퓨터 기판 (4층)</button><button data-s="pwr">전원 기판 (2층)</button></div>
+    <input id="schSearch" list="schList" placeholder="부품·신호 찾기  예) U2, SD_CS, 5V_LOG" aria-label="부품 또는 신호 찾기">
+    <datalist id="schList"></datalist>
+    <div class="seg"><button id="zIn" aria-label="확대">＋</button><button id="zOut" aria-label="축소">－</button><button id="zFit">전체 보기</button></div>
+    <span class="dim" style="font-size:12px">신호 이름에 마우스를 올리면 같은 신호가 모두 강조됩니다</span>
+  </div>
+  <div class="sch-body">
+    <div class="sch-view" id="schView"><div class="sch-hint">휠: 확대/축소 · 드래그: 이동 · 부품 클릭: 상세 정보</div></div>
+    <aside class="card sch-side" id="schSide"></aside>
+  </div>
+  <div class="grid4">
+    <div class="card spec"><h4>MCU · Raspberry Pi Pico</h4><p>RP2040 133 MHz 듀얼코어. 센서 50 Hz 읽기, 사출 판단, 텔레메트리 5 Hz, microSD 기록</p></div>
+    <div class="card spec"><h4>무선 · E22-900T22S</h4><p>920 MHz LoRa(SX1262), UART 투명 모드. 송신 13 dBm로 낮춰 국내 규정 준수. 소형 헬리컬 안테나</p></div>
+    <div class="card spec"><h4>센서 · BMP390 / WT901</h4><p>기압 고도(정점 감지 1차) + 9축 IMU(가속도·자세각). 둘 다 지상국 명령으로 영점·보정</p></div>
+    <div class="card spec"><h4>전원 · 18650 2직렬</h4><p>7.4 V → 5 V 강압 2개(로직용 상시, 서보용은 ARM 때만). 퓨즈·역전압·TVS 보호, 전압 감시</p></div>
+  </div>
+  <details class="card bom"><summary>부품 목록 (BOM) · <span id="bomCount"></span></summary><div style="overflow:auto;margin-top:8px"><table id="bom"></table></div></details>
+</section>
+
+<!-- ======================= PCB 3D ======================= -->
+<section id="tab-pcb" class="tab" role="tabpanel">
+  <div class="pcb-body">
+    <div class="pcb-view" id="pcbView">
+      <canvas id="pcbCanvas" aria-label="에비오닉스 PCB 3D 보기"></canvas>
+      <div class="viewbtns">
+        <button class="btn" data-view="iso">비스듬히</button><button class="btn" data-view="top">위에서</button>
+        <button class="btn" data-view="bottom">아래에서</button><button class="btn" data-view="side">옆에서</button>
+        <button class="btn" data-view="fc">비행 컴퓨터만</button><button class="btn" data-view="pwr">전원 기판만</button>
+      </div>
+      <div class="tip" id="pcbTip"></div>
+    </div>
+    <aside class="pcb-side">
+      <div class="card">
+        <h3>보기 방식</h3>
+        <div class="seg" id="pcbMode" style="margin-bottom:10px"><button data-m="real" class="on">실물</button><button data-m="layer">레이어</button></div>
+        <label class="dim" for="explode" style="font-size:12px">층 펼치기 (분해도)</label>
+        <input type="range" id="explode" min="0" max="1" step="0.01" value="0">
+        <div class="row" style="margin-top:6px">
+          <label><input type="checkbox" id="optParts" checked> 부품</label>
+          <label><input type="checkbox" id="optSilk" checked> 실크 인쇄</label>
+          <label><input type="checkbox" id="optVias" checked> 비아</label>
+          <label><input type="checkbox" id="optMech" checked> 동체·배터리</label>
+        </div>
+      </div>
+      <div class="card"><h3>레이어 (보임/숨김 · 단독: 그 층만 보기)</h3><div id="layerList"></div></div>
+      <div class="card"><h3>비행 컴퓨터 기판 적층 (1.6 mm, 4층)</h3><div class="stack" id="stackup"></div></div>
+      <div class="card"><h3>설계 규칙 검사 (DRC)</h3><div id="drcBox"></div></div>
+      <div class="card" id="pcbInfo"><h3>선택한 부품·신호</h3><div class="dim" style="font-size:12.5px">부품이나 구리 패턴에 마우스를 올리거나 클릭하세요.</div></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ======================= ground station ======================= -->
+<section id="tab-gs" class="tab" role="tabpanel">
+  <div class="card gs-bar">
+    <div><div class="dim" style="font-size:11px">비행 시간</div><div class="clock mono" id="gsClock">T− --:--.-</div></div>
+    <div class="state" id="gsState">SAFE</div>
+    <div class="link" id="gsLink"><span class="bars" id="gsBars"><i style="height:4px"></i><i style="height:7px"></i><i style="height:10px"></i><i style="height:13px"></i><i style="height:16px"></i></span><span id="gsLinkTxt">수신 대기</span></div>
+    <span class="chip">패킷 <b id="gsRate">0.0</b> Hz</span>
+    <span class="chip">손실 <b id="gsLoss">0</b>%</span>
+    <span class="chip">거리 <b id="gsDist">100</b> m</span>
+    <span style="margin-left:auto" class="row">
+      <button class="btn" id="simLaunch" title="모터 점화">🚀 점화</button>
+      <button class="btn" id="simReset">⟲ 리셋</button>
+      <span class="seg" id="simSpeed"><button data-x="1" class="on">1×</button><button data-x="2">2×</button><button data-x="5">5×</button></span>
+    </span>
+  </div>
+  <div class="guide" id="guide"></div>
+  <div class="gs-grid">
+    <div class="card gs-att">
+      <div class="attview"><canvas id="attCanvas" aria-label="로켓 자세 3D"></canvas><div class="attov" id="attOv"></div></div>
+      <dl class="kv" id="attKv"></dl>
+    </div>
+    <div class="gs-main">
+      <div class="tiles">
+        <div class="card tile"><div class="k">고도 (기압, 지상 기준)</div><div class="v" id="tAlt">0.0<small>m</small></div><div class="s" id="tAltS">최고 0.0 m</div></div>
+        <div class="card tile"><div class="k">수직 속도</div><div class="v" id="tVz">0.0<small>m/s</small></div><div class="s" id="tVzS">필터 추정</div></div>
+        <div class="card tile"><div class="k">축 방향 가속도 (Z)</div><div class="v" id="tAz">1.00<small>g</small></div><div class="s" id="tAzS">|a| 1.00 g</div></div>
+        <div class="card tile"><div class="k">낙하산</div><div class="v" id="tChute" style="font-size:20px">잠금</div><div class="s" id="tChuteS">서보 0° · 전원 꺼짐</div></div>
+      </div>
+      <div class="charts">
+        <div class="card chart"><div class="ct">고도 (m)</div><canvas id="chAlt"></canvas></div>
+        <div class="card chart"><div class="ct">수직 속도 (m/s)</div><canvas id="chVz"></canvas></div>
+        <div class="card chart"><div class="ct">축 방향 가속도 (g)</div><canvas id="chAz"></canvas></div>
+        <div class="ctip" id="chTip"></div>
+      </div>
+    </div>
+    <div class="card gs-cmd">
+      <div class="cmdgrp">
+        <h3>① 센서 보정 (발사대에서, 무선 명령)</h3>
+        <div class="calrow"><div><div class="t">기압 영점 <span class="st" id="stBaro">미보정</span></div><div class="x" id="xBaro">지금 기압을 0 m로</div></div><button class="btn" id="cBaro">전송</button></div>
+        <div class="calrow"><div><div class="t">가속도 보정 <span class="st" id="stAcc">미보정</span></div><div class="x" id="xAcc">정지 상태에서 3초 평균</div></div><button class="btn" id="cAcc">전송</button></div>
+        <div class="calrow"><div><div class="t">자세 영점 <span class="st" id="stAtt">미보정</span></div><div class="x" id="xAtt">현재 자세를 0°로</div></div><button class="btn" id="cAtt">전송</button></div>
+      </div>
+      <div class="cmdgrp">
+        <h3>② 무장</h3>
+        <button class="armbtn" id="cArm">ARM (무장)</button>
+        <div class="dim" style="font-size:11.5px;margin-top:4px">두 번 눌러 확정 · ARM 하면 서보 전원이 켜지고 발사 감지 시작</div>
+      </div>
+      <div class="cmdgrp">
+        <h3>③ 낙하산 사출</h3>
+        <button class="fire" id="cFire" disabled>FIRE · 사출<small>1초간 누르고 있기</small><span class="prog" id="fireProg"></span></button>
+        <div class="row" style="margin-top:8px;justify-content:space-between">
+          <label class="switch"><input type="checkbox" id="cAuto" checked> 자동 사출 (정점 감지)</label>
+          <span class="dim" style="font-size:12px">백업 <select id="cTimer" class="mono" style="background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:1px 4px"></select> s</span>
+        </div>
+      </div>
+      <div class="cmdgrp">
+        <div class="row" style="justify-content:space-between"><h3 style="margin:0">명령 상태</h3><button class="btn" id="cPing" style="padding:4px 10px;font-size:12px">PING</button></div>
+        <div class="queue" id="queue"><div class="dim">보낸 명령이 여기에 표시됩니다</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="gs-bottom">
+    <div class="card log">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">무선 패킷 로그 (16진수)</h3>
+        <span class="row"><label style="font-size:12px"><input type="checkbox" id="logTel" checked> 텔레메트리</label><label style="font-size:12px"><input type="checkbox" id="logPause"> 일시정지</label></span></div>
+      <div class="logbox mono" id="logbox"></div>
+    </div>
+    <div class="card" style="padding:10px 12px">
+      <h3>비행 이벤트</h3>
+      <div class="evlist" id="evlist"><div class="dim">아직 이벤트가 없습니다</div></div>
+      <h3 style="margin-top:12px">패킷 구조 (리틀엔디언, CRC16-CCITT)</h3>
+      <table class="pkt mono" id="pktTable"></table>
+    </div>
+    <div class="card form" style="padding:10px 12px">
+      <h3>시뮬레이션 설정</h3>
+      <div class="row" style="display:block"><label class="blk" for="sMotor">모터</label><select id="sMotor"></select></div>
+      <div class="row" style="display:block"><label class="blk" for="sWind">지상 풍속 <b id="sWindV">3</b> m/s (동풍 방향으로 불어감)</label><input type="range" id="sWind" min="0" max="10" step="0.5" value="3"></div>
+      <div class="row" style="display:block"><label class="blk" for="sLoss">패킷 손실 주입 <b id="sLossV">0</b>%</label><input type="range" id="sLoss" min="0" max="60" step="5" value="0"></div>
+      <div class="row" style="display:block"><label class="blk" for="sFault">고장 주입</label><select id="sFault">
+        <option value="none">없음</option><option value="baro">T+3 s 기압계 값 멈춤 → 가속도 적분이 대신 판단</option>
+        <option value="radio">T+5 s 무선 두절 → 자동 사출만 동작</option><option value="noapogee">자동 사출 고장 → 백업 타이머/수동 사출</option></select></div>
+      <div class="dim" style="font-size:12px" id="predict"></div>
+      <div class="warnbox" style="margin-top:8px">가상 시뮬레이션입니다. 실제 비행 전에는 지상 사출 시험과 하드웨어 점검을 반드시 하세요.</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const DATA = {pcb: null, meta: null, svg: {}};
+const TABS = {sch: null, pcb: null, gs: null};
+let activeTab = "sch";
+
+/* ===================================================================== tabs + loading */
+function showTab(name) {
+  activeTab = name;
+  $$(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  $$(".tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + name));
+  if (name === "pcb") PCB.show();
+  if (name === "gs") GS.show();
+  try { history.replaceState(null, "", "#" + name); } catch (e) {}
+}
+$$(".tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+async function loadAll() {
+  const get = (u, t) => fetch(u).then(r => { if (!r.ok) throw new Error(u); return t ? r.text() : r.json(); });
+  const [pcb, meta, fc, pwr] = await Promise.all([get("pcb.json"), get("sch_meta.json"), get("sch_fc.svg", 1), get("sch_pwr.svg", 1)]);
+  DATA.pcb = pcb; DATA.meta = meta; DATA.svg = {fc, pwr};
+}
+
+/* ===================================================================== schematic */
+const SCH = {
+  sheet: "fc", vb: null, base: null, svg: null, pinNet: null, selRef: null,
+  init() {
+    $$("#schSheet button").forEach(b => b.addEventListener("click", () => this.show(b.dataset.s)));
+    $("#zIn").onclick = () => this.zoom(0.75);
+    $("#zOut").onclick = () => this.zoom(1 / 0.75);
+    $("#zFit").onclick = () => this.fit();
+    const dl = $("#schList");
+    const opts = new Set();
+    for (const sh of ["fc", "pwr"]) for (const [r, c] of Object.entries(DATA.meta[sh].comps)) { opts.add(r); c.pins.forEach(p => { if (!p.net.startsWith("NC")) opts.add(p.net); }); }
+    dl.innerHTML = [...opts].sort().map(o => `<option value="${esc(o)}">`).join("");
+    $("#schSearch").addEventListener("change", e => this.find(e.target.value.trim()));
+    $("#schSearch").addEventListener("keydown", e => { if (e.key === "Enter") this.find(e.target.value.trim()); });
+    const view = $("#schView");
+    let drag = null;
+    view.addEventListener("wheel", e => { e.preventDefault(); const p = this.pt(e); this.zoom(e.deltaY > 0 ? 1.15 : 1 / 1.15, p); }, {passive: false});
+    const pointers = new Map();
+    view.addEventListener("pointerdown", e => {
+      pointers.set(e.pointerId, e);
+      if (pointers.size === 1) { drag = {x: e.clientX, y: e.clientY, vb: [...this.vb], moved: false}; }
+      view.setPointerCapture(e.pointerId);
+    });
+    view.addEventListener("pointermove", e => {
+      if (pointers.has(e.pointerId)) pointers.set(e.pointerId, e);
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+        if (this._pd) this.zoom(this._pd / d, this.pt({clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2}));
+        this._pd = d; drag = null; return;
+      }
+      if (!drag) return;
+      const k = this.scale();
+      const dx = (e.clientX - drag.x) / k, dy = (e.clientY - drag.y) / k;
+      if (Math.abs(dx) + Math.abs(dy) > 2 / k) { drag.moved = true; view.classList.add("drag"); }
+      this.vb[0] = drag.vb[0] - dx; this.vb[1] = drag.vb[1] - dy; this.apply();
+    });
+    const up = e => { pointers.delete(e.pointerId); this._pd = null; if (drag && !drag.moved) this.click(e); drag = null; view.classList.remove("drag"); };
+    view.addEventListener("pointerup", up); view.addEventListener("pointercancel", up);
+    view.addEventListener("mousemove", e => {
+      if (drag && drag.moved) return;
+      const t = e.target.closest && e.target.closest("[data-net]");
+      if (this.pinNet) return;
+      this.hl(t ? t.getAttribute("data-net") : null);
+    });
+    view.addEventListener("mouseleave", () => { if (!this.pinNet) this.hl(null); });
+    this.show("fc");
+  },
+  show(sheet) {
+    this.sheet = sheet;
+    $$("#schSheet button").forEach(b => b.classList.toggle("on", b.dataset.s === sheet));
+    const view = $("#schView");
+    view.querySelectorAll("svg").forEach(s => s.remove());
+    view.insertAdjacentHTML("afterbegin", DATA.svg[sheet]);
+    this.svg = view.querySelector("svg");
+    this.svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    this.base = this.svg.getAttribute("viewBox").split(/\s+/).map(Number);
+    this.vb = [...this.base];
+    this.pinNet = null; this.selRef = null;
+    this.apply(); this.overview();
+  },
+  apply() { this.svg.setAttribute("viewBox", this.vb.map(v => v.toFixed(1)).join(" ")); },
+  scale() { const r = this.svg.getBoundingClientRect(); return Math.min(r.width / this.vb[2], r.height / this.vb[3]); },
+  pt(e) { const p = this.svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const m = this.svg.getScreenCTM(); return m ? p.matrixTransform(m.inverse()) : {x: this.vb[0] + this.vb[2] / 2, y: this.vb[1] + this.vb[3] / 2}; },
+  zoom(f, p) {
+    p = p || {x: this.vb[0] + this.vb[2] / 2, y: this.vb[1] + this.vb[3] / 2};
+    const nw = clamp(this.vb[2] * f, this.base[2] / 12, this.base[2] * 1.6);
+    const k = nw / this.vb[2];
+    this.vb = [p.x - (p.x - this.vb[0]) * k, p.y - (p.y - this.vb[1]) * k, nw, this.vb[3] * k];
+    this.apply();
+  },
+  fit() { this.vb = [...this.base]; this.apply(); },
+  hl(net) {
+    if (!this.svg) return;
+    this.svg.querySelectorAll(".hl").forEach(e => e.classList.remove("hl"));
+    this.svg.classList.toggle("hlmode", !!net);
+    if (!net) return;
+    this.svg.querySelectorAll(`[data-net="${CSS.escape(net)}"]`).forEach(e => e.classList.add("hl"));
+  },
+  click(e) {
+    const t = document.elementFromPoint(e.clientX, e.clientY);
+    if (!t || !this.svg.contains(t)) return;
+    const n = t.closest("[data-net]");
+    const c = t.closest(".comp");
+    if (n && !(c && !t.closest(".pinl"))) { this.pinNet = n.getAttribute("data-net"); this.hl(this.pinNet); this.netInfo(this.pinNet); return; }
+    if (c) { this.select(c.getAttribute("data-ref")); return; }
+    this.pinNet = null; this.hl(null); this.select(null);
+  },
+  select(ref) {
+    this.svg.querySelectorAll(".comp.sel").forEach(e => e.classList.remove("sel"));
+    this.selRef = ref;
+    if (!ref) { this.overview(); return; }
+    const g = this.svg.querySelector(`.comp[data-ref="${CSS.escape(ref)}"]`);
+    if (g) g.classList.add("sel");
+    const c = DATA.meta[this.sheet].comps[ref];
+    const rows = c.pins.map(p => `<tr><td>${esc(p.n)}</td><td>${esc(p.name || "")}</td><td>${p.net.startsWith("NC") ? '<span class="dim">미연결</span>' : `<span class="netlink" data-net="${esc(p.net)}">${esc(p.net)}</span>`}</td></tr>`).join("");
+    $("#schSide").innerHTML = `<h2>${esc(ref)} <span class="muted" style="font-weight:600">${esc(c.value)}</span></h2>
+      <p class="muted" style="margin:0 0 10px">${esc(c.desc)}</p>
+      <div class="row" style="margin-bottom:10px"><button class="btn" id="toPcb">PCB 3D에서 보기 →</button><span class="chip">${c.side === "B" ? "아랫면" : "윗면"} 실장</span></div>
+      <table class="pins"><thead><tr><th>핀</th><th>이름</th><th>신호</th></tr></thead><tbody>${rows}</tbody></table>`;
+    $("#toPcb").onclick = () => { showTab("pcb"); PCB.focusRef(this.sheet === "fc" ? "FC" : "PWR", ref); };
+    this.bindNetLinks();
+  },
+  netInfo(net) {
+    const lst = [];
+    for (const sh of ["fc", "pwr"]) for (const [r, c] of Object.entries(DATA.meta[sh].comps)) c.pins.forEach(p => { if (p.net === net) lst.push([sh, r, p.n, p.name]); });
+    const here = lst.filter(x => x[0] === this.sheet), other = lst.filter(x => x[0] !== this.sheet);
+    const desc = NETDESC[net] || "";
+    $("#schSide").innerHTML = `<h2 class="mono">${esc(net)}</h2>${desc ? `<p class="muted" style="margin:0 0 10px">${esc(desc)}</p>` : ""}
+      <p class="dim" style="font-size:12px;margin:0 0 8px">이 기판에서 ${here.length}개 핀${other.length ? ` · 다른 기판에서 ${other.length}개 핀 (기판 간 커넥터로 연결)` : ""}</p>
+      <table><thead><tr><th>부품</th><th>핀</th><th>이름</th></tr></thead><tbody>${here.concat(other).map(x => `<tr${x[0] !== this.sheet ? ' class="dim"' : ""}><td>${esc(x[1])}${x[0] !== this.sheet ? " ↗" : ""}</td><td>${esc(x[2])}</td><td>${esc(x[3] || "")}</td></tr>`).join("")}</tbody></table>
+      <div class="row" style="margin-top:10px"><button class="btn" id="clrNet">강조 해제</button></div>`;
+    $("#clrNet").onclick = () => { this.pinNet = null; this.hl(null); this.overview(); };
+  },
+  bindNetLinks() { $$("#schSide .netlink").forEach(a => a.onclick = () => { this.pinNet = a.dataset.net; this.hl(this.pinNet); this.netInfo(this.pinNet); }); },
+  find(q) {
+    if (!q) return;
+    for (const sh of ["fc", "pwr"]) {
+      if (DATA.meta[sh].comps[q]) { if (this.sheet !== sh) this.show(sh); this.select(q); this.centerOn(q); return; }
+    }
+    for (const sh of [this.sheet, this.sheet === "fc" ? "pwr" : "fc"]) {
+      if (Object.values(DATA.meta[sh].comps).some(c => c.pins.some(p => p.net === q))) {
+        if (this.sheet !== sh) this.show(sh);
+        this.pinNet = q; this.hl(q); this.netInfo(q); return;
+      }
+    }
+  },
+  centerOn(ref) {
+    const g = this.svg.querySelector(`.comp[data-ref="${CSS.escape(ref)}"]`);
+    if (!g) return;
+    const b = g.getBBox();
+    const w = Math.max(b.width * 4, this.base[2] / 4), h = w * this.base[3] / this.base[2];
+    this.vb = [b.x + b.width / 2 - w / 2, b.y + b.height / 2 - h / 2, w, h]; this.apply();
+  },
+  overview() {
+    const fc = this.sheet === "fc";
+    $("#schSide").innerHTML = fc ? `<h2>비행 컴퓨터 기판</h2>
+      <p class="muted" style="margin:0 0 10px">Ø96 mm 원형 4층 기판. 위 칸(노즈콘 쪽)에 놓이고, 전원 기판에서 5 V와 서보 신호를 받습니다.</p>
+      <ul class="blocks" style="padding-left:18px;margin:0">
+        <li><b>MCU</b> 피코를 기판에 바로 납땜. 배선이 엇갈리지 않게 핀을 배정: 아래쪽 핀 → IMU·서보·LoRa·SD, 위쪽 핀 → 기압계·LED·리셋·전압 감지</li>
+        <li><b>LoRa</b> E22 모듈 + 전용 3.3 V LDO(송신 순간전류 분리) + 100 µF 탄탈. 안테나까지 50 Ω 선로, π 정합 자리</li>
+        <li><b>기압계</b> BMP390, I2C0. 고도와 정점 감지</li>
+        <li><b>IMU</b> WT901, UART0. 기판 중심 근처, +Z가 로켓 축</li>
+        <li><b>microSD</b> SPI1, 비행 원시 데이터 기록</li>
+        <li><b>표시·부저</b> ARM·링크·전원 LED, 회수용 부저, 리셋 버튼, 확장 I2C 헤더</li>
+      </ul>
+      <h3 style="margin-top:14px">사출 판단 순서</h3>
+      <ol style="padding-left:18px;margin:0;font-size:13px"><li>기압 고도 정점 (하강 속도 −1 m/s, 0.1초 연속)</li><li>가속도 적분 수직속도 0 교차 (기압계 이상 시)</li><li>백업 타이머 (발사 후 설정 시간)</li><li>지상국 FIRE 명령 (ARM 상태에서만, 추진 중 거부)</li></ol>`
+      : `<h2>전원 기판</h2>
+      <p class="muted" style="margin:0 0 10px">Ø96 mm 원형 2층 기판. 아래 칸에 놓이고 배터리를 바로 받습니다. 아랫면 전체가 GND 면입니다.</p>
+      <ul class="blocks" style="padding-left:18px;margin:0">
+        <li><b>입력 보호</b> 외부 스위치 → 3 A 퓨즈 → P-MOSFET 역전압 보호 → TVS</li>
+        <li><b>로직 5 V</b> TPS563201 강압, 상시 동작. 피코 VSYS·LoRa LDO·부저</li>
+        <li><b>서보 5 V</b> 같은 강압 IC, EN을 비행 컴퓨터가 제어 → ARM 때만 서보 전원</li>
+        <li><b>서보 출력</b> 2채널 (MG90S 1개 + 예비), 신호 220 Ω 직렬</li>
+        <li><b>전압 감시</b> 배터리·서보 전원을 분압해 피코 ADC로</li>
+      </ul>`;
+  },
+};
+const NETDESC = {
+  GND: "공통 접지. 비행 컴퓨터는 In1 층 전체, 전원 기판은 양면 GND 면", "3V3": "피코 내부 레귤레이터 3.3 V (센서·LED)", "3V3_RF": "LoRa·SD 전용 3.3 V (AP2112K)",
+  "5V_LOG": "로직용 5 V (상시)", "5V_SRV": "서보용 5 V (ARM 때만)", VIN: "보호 회로를 거친 배터리 전압 6.0~8.4 V", VSYS: "피코 전원 입력 (쇼트키 다이오드 뒤)",
+  SERVO_EN: "피코 GP4 → 서보 강압 EN. HIGH면 서보 전원 켜짐", SERVO1: "피코 GP2 PWM → 노즈콘 분리 서보", BARO_SDA: "I2C0 데이터 (BMP390)", BARO_SCL: "I2C0 클록 (BMP390)",
+  LORA_RXD: "피코 TX(GP8) → E22 RXD", LORA_TXD: "E22 TXD → 피코 RX(GP9)", LORA_AUX: "E22 송수신 중 표시 (LOW=바쁨)", IMU_RXD: "피코 TX(GP0) → WT901 RX", IMU_TXD: "WT901 TX → 피코 RX(GP1)",
+  VBAT_SNS: "배터리 전압 ÷ 3.13 → 피코 ADC2", VSRV_SNS: "서보 전원 ÷ 2 → 피코 ADC0", RF_ANT: "E22 안테나 핀 50 Ω 선로", RF_FEED: "정합 회로 → 헬리컬 안테나",
+};
+
+function buildBOM() {
+  const rows = [];
+  const pkgOf = c => {
+    const P = {U1: "Raspberry Pi Pico 모듈", U2: "E22-900T22S 모듈", U3: "LGA-10 2×2 mm", U4: "WT901 모듈", U5: "microSD 힌지형 소켓", U6: "SOT-23-5", U7: "SOT-23-6", U8: "SOT-23-6",
+      Q1: "SOT-23", Q2: "SOT-23", D1: "SOD-123", D2: "SOD-323", D6: "SMA", BZ1: "8.5 mm SMD 부저", L1: "5×5 mm 파워 인덕터", L2: "5×5 mm 파워 인덕터", C1: "탄탈 3528(B)", C38: "6.3 mm 폴리머",
+      SW1: "4×3 mm 택트 스위치", J1: "2×5 2.54 mm 소켓", J2: "2×5 2.54 mm 핀헤더", J3: "1×4 2.54 mm 핀헤더", J4: "JST-XH 2핀", J5: "JST-XH 2핀", J6: "1×3 2.54 mm 핀헤더", J7: "1×3 2.54 mm 핀헤더", ANT1: "920 MHz 헬리컬"};
+    if (P[c.ref]) return P[c.ref];
+    if (c.pins.length === 2) { const d = Math.hypot(c.pins[0].x - c.pins[1].x, c.pins[0].y - c.pins[1].y); return d < 1.2 ? "0402" : d < 1.75 ? "0603" : d < 2.4 ? "0805" : "1206"; }
+    return "";
+  };
+  for (const b of DATA.pcb.boards) for (const c of b.comps) rows.push({b: b.name === "FC" ? "비행 컴퓨터" : "전원", ref: c.ref, v: c.value, p: pkgOf(c), d: c.desc});
+  const groups = new Map();
+  for (const r of rows) { const k = r.b + "|" + r.v + "|" + r.p; if (!groups.has(k)) groups.set(k, {...r, refs: []}); groups.get(k).refs.push(r.ref); }
+  const nat = (a, b) => a.localeCompare(b, "en", {numeric: true});
+  const list = [...groups.values()].sort((a, b) => a.b.localeCompare(b.b) || nat(a.refs[0], b.refs[0]));
+  $("#bom").innerHTML = `<thead><tr><th>기판</th><th>참조</th><th>값</th><th>패키지</th><th>수량</th><th>용도</th></tr></thead><tbody>` +
+    list.map(g => `<tr><td>${g.b}</td><td class="mono">${g.refs.sort(nat).join(", ")}</td><td>${esc(g.v)}</td><td>${esc(g.p)}</td><td>${g.refs.length}</td><td class="muted">${esc(g.d)}</td></tr>`).join("") + "</tbody>";
+  $("#bomCount").textContent = `${rows.length}개 부품, ${list.length}종`;
+}
+
+/* ===================================================================== PCB 3D */
+const PCB = {
+  ready: false, mode: "real", explode: 0, hoverNet: null, pinNet: null, selComp: null,
+  LAYERS: {FC: ["F", "In1", "In2", "B"], PWR: ["F", "B"]},
+  LNAME: {F: "F.Cu 윗면", In1: "In1 GND 면", In2: "In2 3V3 면", B: "B.Cu 아랫면"},
+  LDESC: {FC: {F: "부품·신호 배선 + GND 채움", In1: "전체 GND (안테나 아래만 비움)", In2: "3.3 V 전원 면", B: "보조 배선 + GND 채움"}, PWR: {F: "전원 배선·부품", B: "GND 면 (배선 최소화)"}},
+  LCOL: {F: 0xff6a4d, In1: 0xffc54d, In2: 0xb07cff, B: 0x4da3ff},
+  vis: {}, solo: null,
+  init() {
+    if (this.ready || !window.THREE) return;
+    const cv = $("#pcbCanvas");
+    const R = this.renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, preserveDrawingBuffer: false});
+    R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(32, 1, 1, 3000);
+    this.controls = new THREE.OrbitControls(this.camera, cv);
+    this.controls.enableDamping = true; this.controls.dampingFactor = 0.12;
+    this.controls.minDistance = 40; this.controls.maxDistance = 900;
+    this.controls.addEventListener("change", () => this.dirty = true);
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 0.75));
+    const d1 = new THREE.DirectionalLight(0xffffff, 0.75); d1.position.set(80, 160, 120); this.scene.add(d1);
+    const d2 = new THREE.DirectionalLight(0xffffff, 0.35); d2.position.set(-120, -80, -60); this.scene.add(d2);
+    this.root = new THREE.Group(); this.scene.add(this.root);
+    this.boards = {};
+    this.pickables = [];
+    this.netMeshes = {};
+    for (const b of DATA.pcb.boards) this.buildBoard(b);
+    this.buildMech();
+    this.buildLayerUI();
+    this.buildDRC();
+    this.setView("iso", true);
+    this.applyMode();
+    window.addEventListener("resize", () => this.resize());
+    this.bindPointer();
+    $$("#pcbMode button").forEach(b => b.onclick = () => {
+      if (this.mode === b.dataset.m) return;
+      this.mode = b.dataset.m; $$("#pcbMode button").forEach(x => x.classList.toggle("on", x === b));
+      const layer = this.mode === "layer";
+      $("#optParts").checked = !layer; $("#optMech").checked = !layer;
+      if (layer && this.explode < 0.05) { this.explode = 0.55; $("#explode").value = 0.55; }
+      if (!layer) { this.solo = null; $$("#layerList [data-solo]").forEach(x => x.style.borderColor = ""); }
+      this.applyMode();
+    });
+    $("#explode").oninput = e => { this.explode = +e.target.value; this.applyMode(); };
+    ["optParts", "optSilk", "optVias", "optMech"].forEach(id => $("#" + id).onchange = () => this.applyMode());
+    $$(".viewbtns [data-view]").forEach(b => b.onclick = () => this.setView(b.dataset.view));
+    this.ready = true;
+    this.themeUpdate();
+    const loop = () => { requestAnimationFrame(loop); if (activeTab !== "pcb") return; this.controls.update(); if (this.dirty) { this.dirty = false; this.renderer.render(this.scene, this.camera); } };
+    loop();
+  },
+  show() { this.init(); this.resize(); this.dirty = true; },
+  resize() {
+    if (!this.renderer) return;
+    const el = $("#pcbView"); const w = el.clientWidth, h = el.clientHeight;
+    if (!w || !h) return;
+    this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.dirty = true;
+  },
+  themeUpdate() {
+    if (!this.scene) return;
+    const light = getComputedStyle(document.documentElement).colorScheme === "light";
+    this.scene.background = new THREE.Color(light ? 0xeef2f8 : 0x0d131e);
+    this.dirty = true;
+  },
+  /* ---------- geometry helpers ---------- */
+  shapes(polys) {
+    return polys.map(rings => {
+      const s = new THREE.Shape(rings[0].map(p => new THREE.Vector2(p[0], p[1])));
+      for (let i = 1; i < rings.length; i++) s.holes.push(new THREE.Path(rings[i].map(p => new THREE.Vector2(p[0], p[1]))));
+      return s;
+    });
+  },
+  flatMesh(polys, mat, y) {
+    const g = new THREE.ShapeGeometry(this.shapes(polys), 1);
+    const m = new THREE.Mesh(g, mat);
+    m.rotation.x = -Math.PI / 2; m.position.y = y;
+    return m;
+  },
+  buildBoard(b) {
+    const B = {data: b, group: new THREE.Group(), layers: {}, top: new THREE.Group(), bot: new THREE.Group(), meshes: []};
+    this.boards[b.name] = B;
+    this.root.add(B.group);
+    B.group.position.y = b.z0;
+    // substrate with mounting holes
+    const outline = this.shapes(b.outline)[0];
+    for (const [x, y, d] of b.holes) { const h = new THREE.Path(); h.absarc(x, y, d / 2, 0, Math.PI * 2, true); outline.holes.push(h); }
+    const sub = new THREE.ExtrudeGeometry(outline, {depth: b.thickness, bevelEnabled: false, curveSegments: 48});
+    B.maskMat = new THREE.MeshStandardMaterial({color: 0x0f5c36, roughness: 0.55, metalness: 0.05, transparent: true});
+    B.edgeMat = new THREE.MeshStandardMaterial({color: 0xcbb98d, roughness: 0.8, transparent: true});
+    B.sub = new THREE.Mesh(sub, [B.maskMat, B.edgeMat]);
+    B.sub.rotation.x = -Math.PI / 2;
+    B.group.add(B.sub);
+    // copper layers
+    const ys = b.name === "FC" ? {F: 1.6 + 0.02, In1: 1.39, In2: 0.21, B: -0.02} : {F: 1.6 + 0.02, B: -0.02};
+    B.ys = ys;
+    for (const L of this.LAYERS[b.name]) {
+      const lg = new THREE.Group(); lg.userData.base = ys[L];
+      B.layers[L] = lg; B.group.add(lg);
+      this.vis[b.name + L] = true;
+      const per = b.copper[L] || {};
+      for (const [net, e] of Object.entries(per)) {
+        for (const kind of ["cu", "pad"]) {
+          if (!e[kind] || !e[kind].length) continue;
+          const mat = new THREE.MeshStandardMaterial({color: 0xffffff, roughness: 0.4, metalness: 0.4, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: kind === "pad" ? -2 : -1});
+          const m = this.flatMesh(e[kind], mat, 0);
+          m.userData = {type: "net", net, board: b.name, layer: L, kind};
+          lg.add(m); this.pickables.push(m);
+          (this.netMeshes[net] = this.netMeshes[net] || []).push(m);
+        }
+      }
+      // keepout outlines (antenna)
+      for (const k of b.keepouts || []) {
+        if (!k.layers.includes(L)) continue;
+        const pts = k.pts.map(p => new THREE.Vector3(p[0], 0, -p[1])); pts.push(pts[0].clone());
+        const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({color: 0xffd84a, dashSize: 0.8, gapSize: 0.6}));
+        ln.computeLineDistances(); ln.userData.keepout = true; ln.position.y = 0.03; lg.add(ln);
+      }
+    }
+    // vias + drills (instanced)
+    const vias = b.vias, nV = vias.length;
+    const drills = [];
+    for (const c of b.comps) for (const p of c.pins) if (p.drill > 0) drills.push([p.x, p.y, p.drill, p.w]);
+    const ringG = new THREE.RingGeometry(0.15, 0.3, 14); ringG.rotateX(-Math.PI / 2);
+    const holeG = new THREE.CircleGeometry(1, 14); holeG.rotateX(-Math.PI / 2);
+    B.viaRingMat = new THREE.MeshStandardMaterial({color: 0xd8b45c, metalness: 0.5, roughness: 0.35, side: THREE.DoubleSide});
+    const holeMat = new THREE.MeshBasicMaterial({color: 0x050608, side: THREE.DoubleSide});
+    B.viaTop = new THREE.InstancedMesh(ringG, B.viaRingMat, nV); B.viaBot = new THREE.InstancedMesh(ringG, B.viaRingMat, nV);
+    const nH = nV + drills.length;
+    B.holeTop = new THREE.InstancedMesh(holeG, holeMat, nH); B.holeBot = new THREE.InstancedMesh(holeG, holeMat, nH);
+    const barG = new THREE.CylinderGeometry(0.15, 0.15, 1, 8, 1, true);
+    B.barMat = new THREE.MeshStandardMaterial({color: 0xd8b45c, metalness: 0.3, roughness: 0.4, transparent: true, opacity: 0.55});
+    B.bars = new THREE.InstancedMesh(barG, B.barMat, nV);
+    B.viaPos = vias.map(v => [v[0], v[1]]);
+    B.holePos = vias.map(v => [v[0], v[1], 0.15]).concat(drills.map(d => [d[0], d[1], d[2] / 2]));
+    B.group.add(B.viaTop, B.viaBot, B.holeTop, B.holeBot, B.bars);
+    // components
+    B.group.add(B.top, B.bot);
+    for (const c of b.comps) {
+      const g = COMP3D.build(c, b);
+      if (!g) continue;
+      g.position.set(c.x, 0, -c.y);
+      g.rotation.y = c.rot * Math.PI / 180;
+      g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.userData = {type: "comp", ref: c.ref, board: b.name}; this.pickables.push(o); } });
+      g.userData = {ref: c.ref, comp: c};
+      (c.side === "B" ? B.bot : B.top).add(g);
+      B.meshes.push(g);
+    }
+    // silkscreen
+    B.silkTop = this.silk(b, false); B.silkBot = this.silk(b, true);
+    B.group.add(B.silkTop, B.silkBot);
+  },
+  silk(b, bottom) {
+    const N = 2048, S = 98, cv = document.createElement("canvas"); cv.width = cv.height = N;
+    const x = cv.getContext("2d");
+    const px = v => (v + S / 2) / S * N, py = v => (S / 2 - v) / S * N, mm = N / S;
+    x.strokeStyle = "#f6f6f2"; x.fillStyle = "#f6f6f2"; x.lineWidth = 0.15 * mm; x.textAlign = "center"; x.textBaseline = "middle";
+    for (const c of b.comps) {
+      if ((c.side === "B") !== bottom) continue;
+      const m = c.model; let w = m.w, d = m.d;
+      if (m.kind === "helix") continue;
+      x.save(); x.translate(px(c.x), py(c.y)); x.rotate(-c.rot * Math.PI / 180);
+      x.strokeRect(-w / 2 * mm - 0.25 * mm, -d / 2 * mm - 0.25 * mm, (w + 0.5) * mm, (d + 0.5) * mm);
+      const p1 = c.pins.find(p => p.n === "1");
+      x.restore();
+      if (p1 && c.pins.length > 2) { x.beginPath(); x.arc(px(p1.x), py(p1.y), 0.35 * mm, 0, 7); x.fill(); }
+      const big = ["U1", "U2", "U4", "U5", "J1", "J2", "BZ1", "L1", "L2", "J4", "J5", "J3", "J6", "J7"].includes(c.ref);
+      x.font = `700 ${(big ? 1.6 : 0.95) * mm}px sans-serif`;
+      const half = (c.rot % 180 === 90 ? m.w : m.d) / 2;
+      const ty = c.y + half + (big ? 1.4 : 0.9);
+      x.save(); x.translate(px(c.x), py(ty)); if (bottom) x.scale(-1, 1); x.fillText(c.ref, 0, 0); x.restore();
+    }
+    x.font = `800 ${2.3 * mm}px sans-serif`;
+    const tt = b.name === "FC" ? ["GOROCKET AV-FC", "rev.1  2026-12"] : ["GOROCKET AV-PWR", "rev.1  2026-12"];
+    if (!bottom) { x.fillText(tt[0], px(b.name === "FC" ? -24 : 18), py(b.name === "FC" ? -38 : -26)); x.font = `600 ${1.5 * mm}px sans-serif`; x.fillText(tt[1], px(b.name === "FC" ? -24 : 18), py(b.name === "FC" ? -41.5 : -29.5)); }
+    else {
+      const mt = (t, xx, yy, f) => { x.save(); x.font = f; x.translate(px(xx), py(yy)); x.scale(-1, 1); x.fillText(t, 0, 0); x.restore(); };
+      mt("교육용로켓 2팀 제어과", 0, b.name === "FC" ? 20 : -20, `700 ${1.8 * mm}px sans-serif`);
+      mt(b.name === "FC" ? "윗면이 노즈콘 쪽" : "아랫면이 배터리 쪽", 0, b.name === "FC" ? 16.5 : -23.5, `600 ${1.4 * mm}px sans-serif`);
+    }
+    const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4;
+    const mat = new THREE.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4});
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(S, S), mat);
+    pl.rotation.x = -Math.PI / 2;
+    pl.position.y = bottom ? -0.06 : b.thickness + 0.06;
+    pl.renderOrder = 2;
+    return pl;
+  },
+  buildMech() {
+    const M = this.mech = new THREE.Group(); this.root.add(M);
+    const fc = DATA.pcb.boards.find(b => b.name === "FC"), pw = DATA.pcb.boards.find(b => b.name === "PWR");
+    const tubeMat = new THREE.MeshStandardMaterial({color: 0xbfd4ff, transparent: true, opacity: 0.07, roughness: 0.2, side: THREE.DoubleSide, depthWrite: false});
+    const H = 150, y0 = -95;
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(52, 52, H, 96, 1, true), tubeMat); tube.position.y = y0 + H / 2; M.add(tube);
+    const tubeIn = new THREE.Mesh(new THREE.CylinderGeometry(50, 50, H, 96, 1, true), tubeMat); tubeIn.position.y = y0 + H / 2; M.add(tubeIn);
+    for (const yy of [y0, y0 + H]) for (const r of [50, 52]) {
+      const c = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length: 97}, (_, i) => new THREE.Vector3(r * Math.cos(i / 96 * Math.PI * 2), yy, r * Math.sin(i / 96 * Math.PI * 2)))), new THREE.LineBasicMaterial({color: 0x8fb0ff, transparent: true, opacity: 0.45}));
+      M.add(c);
+    }
+    this.tubeLabel = null;
+    // standoffs, screws, nuts
+    const brass = new THREE.MeshStandardMaterial({color: 0xc9a449, metalness: 0.7, roughness: 0.35});
+    const steel = new THREE.MeshStandardMaterial({color: 0xb8bcc4, metalness: 0.8, roughness: 0.3});
+    this.standoffs = [];
+    for (const [x, y] of fc.holes) {
+      const so = new THREE.Mesh(new THREE.CylinderGeometry(2.75, 2.75, DATA.pcb.standoff, 6), brass);
+      so.userData.hole = [x, y]; M.add(so); this.standoffs.push(so);
+      const hd = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.7, 1.8, 20), steel); hd.userData.head = [x, y]; M.add(hd); this.standoffs.push(hd);
+      const nut = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 3.1, 2.4, 6), steel); nut.userData.nut = [x, y]; M.add(nut); this.standoffs.push(nut);
+    }
+    // batteries (2S 18650) in a printed holder under the power board
+    const cellMat = new THREE.MeshStandardMaterial({color: 0x2f6fd0, roughness: 0.45, metalness: 0.15});
+    const capMat = new THREE.MeshStandardMaterial({color: 0xd9dde3, metalness: 0.8, roughness: 0.3});
+    const holderMat = new THREE.MeshStandardMaterial({color: 0x3a3f48, roughness: 0.85});
+    this.batt = new THREE.Group(); M.add(this.batt);
+    for (const sx of [-10.5, 10.5]) {
+      const cell = new THREE.Mesh(new THREE.CylinderGeometry(9.3, 9.3, 65, 40), cellMat); cell.position.set(sx, -42, 0); this.batt.add(cell);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 1.2, 20), capMat); cap.position.set(sx, -9, 0); this.batt.add(cap);
+    }
+    const holder = new THREE.Mesh(new THREE.BoxGeometry(46, 6, 24), holderMat); holder.position.set(0, -78, 0); this.batt.add(holder);
+    const band = new THREE.Mesh(new THREE.BoxGeometry(46, 4, 24.2), holderMat); band.position.set(0, -14, 0); this.batt.add(band);
+    // battery leads to J4 (bottom of power board)
+    const j4 = pw.comps.find(c => c.ref === "J4");
+    const wire = (pts, col) => { const cur = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))); const m = new THREE.Mesh(new THREE.TubeGeometry(cur, 40, 0.55, 8), new THREE.MeshStandardMaterial({color: col, roughness: 0.6})); this.batt.add(m); };
+    wire([[-10.5, -9, 0], [-8, -6, -15], [j4.x - 1.25, -7, -j4.y + 2], [j4.x - 1.25, -9.5, -j4.y]], 0xd33);
+    wire([[10.5, -9, 0], [8, -6, -15], [j4.x + 1.25, -7, -j4.y + 2], [j4.x + 1.25, -9.5, -j4.y]], 0x222);
+    // servo cable from J6 up through the notch toward the nose cone
+    const j6 = pw.comps.find(c => c.ref === "J6");
+    this.cable = new THREE.Group(); M.add(this.cable);
+    [[0x7a4b2a, 1.27], [0xd23b2c, 0], [0xf09a1a, -1.27]].forEach(([col, off]) => {
+      const pts = [[j6.x, 11, -(j6.y + off)], [j6.x, 18, -(j6.y + off)], [j6.x - 0.5, 30, -(j6.y + off)], [-42, 45, -(13 + off * 0.6)], [-38, 55, -(15 + off * 0.6)]];
+      const cur = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+      this.cable.add(new THREE.Mesh(new THREE.TubeGeometry(cur, 50, 0.5, 8), new THREE.MeshStandardMaterial({color: col, roughness: 0.6})));
+    });
+    const plug = new THREE.Mesh(new THREE.BoxGeometry(2.6, 14, 7.8), new THREE.MeshStandardMaterial({color: 0x222326, roughness: 0.7}));
+    plug.position.set(j6.x, 11.5, -j6.y); this.cable.add(plug);
+  },
+  /* ---------- layout (explode) ---------- */
+  layout() {
+    const e = this.explode;
+    for (const [name, B] of Object.entries(this.boards)) {
+      const fc = name === "FC";
+      const spread = fc ? {F: 16, In1: 5.5, In2: -5.5, B: -16} : {F: 11, B: -11};
+      for (const [L, lg] of Object.entries(B.layers)) lg.position.y = lg.userData.base + e * spread[L];
+      B.top.position.y = B.data.thickness + e * spread.F;
+      B.bot.position.y = e * spread.B;
+      B.silkTop.position.y = B.data.thickness + 0.06 + e * spread.F;
+      B.silkBot.position.y = -0.06 + e * spread.B;
+      B.group.position.y = B.data.z0 + (fc ? e * 46 : 0);
+      const yT = B.data.thickness + 0.025 + e * spread.F, yB = -0.025 + e * spread.B;
+      const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
+      B.viaPos.forEach(([x, y], i) => {
+        p.set(x, yT, -y); m4.compose(p, q, s); B.viaTop.setMatrixAt(i, m4);
+        p.set(x, yB, -y); m4.compose(p, q, s); B.viaBot.setMatrixAt(i, m4);
+        p.set(x, (yT + yB) / 2, -y); s.set(1, yT - yB, 1); m4.compose(p, q, s); B.bars.setMatrixAt(i, m4); s.set(1, 1, 1);
+      });
+      B.holePos.forEach(([x, y, r], i) => {
+        s.set(r, 1, r);
+        p.set(x, yT + 0.01, -y); m4.compose(p, q, s); B.holeTop.setMatrixAt(i, m4);
+        p.set(x, yB - 0.01, -y); m4.compose(p, q, s); B.holeBot.setMatrixAt(i, m4);
+      });
+      s.set(1, 1, 1);
+      [B.viaTop, B.viaBot, B.bars, B.holeTop, B.holeBot].forEach(m => m.instanceMatrix.needsUpdate = true);
+    }
+    // standoffs follow the boards
+    const fc = this.boards.FC.group.position.y, pw = this.boards.PWR.group.position.y + 1.6;
+    for (const so of this.standoffs) {
+      if (so.userData.hole) { const [x, y] = so.userData.hole; so.position.set(x, (fc + pw) / 2, -y); so.scale.y = (fc - pw) / DATA.pcb.standoff; }
+      if (so.userData.head) { const [x, y] = so.userData.head; so.position.set(x, fc + 1.6 + 0.9 + this.explode * 16, -y); }
+      if (so.userData.nut) { const [x, y] = so.userData.nut; so.position.set(x, this.boards.PWR.group.position.y - 1.2 - this.explode * 11, -y); }
+    }
+    this.batt.position.y = -this.explode * 30;
+    this.dirty = true;
+  },
+  applyMode() {
+    const layer = this.mode === "layer";
+    const parts = $("#optParts").checked, silk = $("#optSilk").checked, vias = $("#optVias").checked, mech = $("#optMech").checked;
+    for (const [name, B] of Object.entries(this.boards)) {
+      B.maskMat.opacity = layer ? 0.1 : 1; B.edgeMat.opacity = layer ? 0.15 : 1;
+      B.maskMat.depthWrite = !layer; B.edgeMat.depthWrite = !layer;
+      B.sub.visible = !(layer && this.explode > 0.05);
+      B.top.visible = parts; B.bot.visible = parts;
+      B.silkTop.visible = silk && !layer; B.silkBot.visible = silk && !layer;
+      const sv = vias && !this.solo;
+      B.bars.visible = sv && layer; B.viaTop.visible = sv; B.viaBot.visible = sv; B.holeTop.visible = sv; B.holeBot.visible = sv;
+      B.viaRingMat.color.set(layer ? 0xe0bd62 : 0x2b8c55);
+      for (const [L, lg] of Object.entries(B.layers)) {
+        const on = this.solo ? this.solo === name + L : this.vis[name + L];
+        lg.visible = on && (layer || L === "F" || L === "B");
+        lg.children.forEach(m => { if (m.userData.keepout) m.visible = layer; });
+      }
+    }
+    if (this.mech) { this.mech.visible = mech && !this.only; }
+    if (this.only) { this.boards.FC.group.visible = this.only === "FC"; this.boards.PWR.group.visible = this.only === "PWR"; }
+    else { this.boards.FC.group.visible = true; this.boards.PWR.group.visible = true; }
+    this.colorize();
+    this.layout();
+  },
+  colorize() {
+    const layer = this.mode === "layer";
+    const hl = this.pinNet || this.hoverNet;
+    for (const ms of Object.values(this.netMeshes)) for (const m of ms) {
+      const u = m.userData; let c;
+      if (layer) {
+        c = new THREE.Color(this.LCOL[u.layer]);
+        const fill = u.layer.startsWith("In") || (u.net === "GND" && u.kind === "cu");
+        if (fill) c.lerp(new THREE.Color(this.isLight() ? 0xffffff : 0x0d131e), 0.55);
+        else if (u.kind === "pad") c.lerp(new THREE.Color(0xffffff), 0.3);
+      }
+      else { c = new THREE.Color(u.kind === "pad" ? 0xd9b25a : (u.layer === "F" || u.layer === "B") ? 0x23854d : 0x23854d); }
+      m.material.color.copy(c);
+      m.material.metalness = layer ? 0.15 : (u.kind === "pad" ? 0.7 : 0.1);
+      m.material.roughness = layer ? 0.6 : (u.kind === "pad" ? 0.3 : 0.5);
+      const on = hl && u.net === hl;
+      m.material.emissive = new THREE.Color(on ? 0xffd84a : 0x000000);
+      m.material.emissiveIntensity = on ? 0.85 : 0;
+      m.material.transparent = !!hl && !on && layer; m.material.opacity = (!!hl && !on && layer) ? 0.35 : 1;
+    }
+    this.dirty = true;
+  },
+  buildLayerUI() {
+    const box = $("#layerList"); box.innerHTML = "";
+    const hex = n => "#" + n.toString(16).padStart(6, "0");
+    for (const name of ["FC", "PWR"]) {
+      box.insertAdjacentHTML("beforeend", `<div class="dim" style="font-size:12px;margin:${name === "PWR" ? 10 : 0}px 0 2px">${name === "FC" ? "비행 컴퓨터 기판 (위)" : "전원 기판 (아래)"}</div>`);
+      for (const L of this.LAYERS[name]) {
+        const id = name + L;
+        box.insertAdjacentHTML("beforeend", `<div class="lrow"><span class="sw" style="background:${hex(this.LCOL[L])}"></span><div><div class="nm">${this.LNAME[L]}</div><div class="ds">${this.LDESC[name][L]}</div></div><button class="eye" data-l="${id}">보임</button><button class="eye" data-solo="${id}">단독</button></div>`);
+      }
+    }
+    box.querySelectorAll("[data-l]").forEach(b => b.onclick = () => {
+      const id = b.dataset.l; this.vis[id] = !this.vis[id]; b.classList.toggle("off", !this.vis[id]); b.textContent = this.vis[id] ? "보임" : "숨김";
+      if (this.mode !== "layer" && (id.endsWith("In1") || id.endsWith("In2"))) this.setMode("layer");
+      this.applyMode();
+    });
+    box.querySelectorAll("[data-solo]").forEach(b => b.onclick = () => {
+      const id = b.dataset.solo; this.solo = this.solo === id ? null : id;
+      box.querySelectorAll("[data-solo]").forEach(x => x.classList.toggle("on", x.dataset.solo === this.solo));
+      box.querySelectorAll("[data-solo]").forEach(x => x.style.borderColor = x.dataset.solo === this.solo ? "var(--hl)" : "");
+      if (this.solo && this.mode !== "layer") this.setMode("layer");
+      if (this.solo && this.explode < 0.3) { this.explode = 0.45; $("#explode").value = 0.45; }
+      this.applyMode();
+    });
+    const st = [["F.Cu 35 µm", "#ff6a4d"], ["프리프레그 0.21 mm", null], ["In1 GND 35 µm", "#ffc54d"], ["코어 1.07 mm", null], ["In2 3V3 35 µm", "#b07cff"], ["프리프레그 0.21 mm", null], ["B.Cu 35 µm", "#4da3ff"]];
+    $("#stackup").innerHTML = st.map(([t, c]) => c ? `<div style="background:${c}33;border-left:4px solid ${c}"><span>${t}</span><span class="dim">구리</span></div>` : `<div style="background:transparent;color:var(--text3)"><span>${t}</span><span>FR-4</span></div>`).join("") +
+      `<div class="dim" style="margin-top:6px">RF 선로 폭 0.36 mm ≈ 50 Ω (F.Cu ↔ In1 기준면, εr 4.4 가정)</div>`;
+  },
+  isLight() { return getComputedStyle(document.documentElement).colorScheme === "light"; },
+  setMode(m) { this.mode = m; $$("#pcbMode button").forEach(x => x.classList.toggle("on", x.dataset.m === m)); if (m === "layer") { $("#optParts").checked = false; $("#optMech").checked = false; } },
+  buildDRC() {
+    const bs = DATA.pcb.boards;
+    const total = bs.reduce((a, b) => a + Object.values(b.drc).reduce((x, y) => x + y, 0), 0);
+    const st = bs.map(b => `<tr><td>${b.name === "FC" ? "비행 컴퓨터" : "전원"}</td><td class="mono">${b.stats.comps}</td><td class="mono">${b.stats.nets}</td><td class="mono">${b.stats.vias}</td><td class="mono">${Math.round(b.stats.track_mm.F + b.stats.track_mm.B)} mm</td></tr>`).join("");
+    const r = DATA.pcb.rules;
+    $("#drcBox").innerHTML = `<div class="drcok"><span class="big">${total === 0 ? "✓ 0" : "⚠ " + total}</span><span class="muted" style="font-size:12.5px">${total === 0 ? "오류 없음 — 간격·가장자리·구멍·금지 구역·미연결·부품 겹침 검사 통과" : "오류가 있습니다"}</span></div>
+      <table style="margin-top:8px"><thead><tr><th>기판</th><th>부품</th><th>신호</th><th>비아</th><th>배선 길이</th></tr></thead><tbody>${st}</tbody></table>
+      <div class="dim" style="font-size:11.5px;margin-top:6px">규칙: 선폭 ≥ ${r.track_min} mm, 간격 ≥ ${r.clearance} mm (전원 ${r.clearance_power}, GND 채움 ${r.clearance_pour}), 비아 ${r.via[0]}/${r.via[1]} mm, 가장자리 ≥ ${r.edge} mm. 직접 만든 자동 배선기·검사기 결과이며, 제작 전에는 KiCad DRC로 한 번 더 확인하세요.</div>`;
+  },
+  /* ---------- camera ---------- */
+  setView(v, instant) {
+    const t = new THREE.Vector3(0, 7, 0); let p;
+    this.only = v === "fc" ? "FC" : v === "pwr" ? "PWR" : null;
+    if (v === "iso") { p = new THREE.Vector3(170, 145, 205); t.set(0, 0, 0); }
+    if (v === "top") p = new THREE.Vector3(0, 260, 1.5);
+    if (v === "bottom") p = new THREE.Vector3(0, -240, 1.5);
+    if (v === "side") p = new THREE.Vector3(0, 10, 260);
+    if (v === "fc") { const y = this.boards.FC.group.position.y; t.set(0, y + 2, 0); p = new THREE.Vector3(75, y + 165, 140); }
+    if (v === "pwr") { const y = this.boards.PWR.group.position.y; t.set(0, y + 2, 0); p = new THREE.Vector3(75, y + 165, 140); }
+    if (this.ready) this.applyMode();
+    this.animCam(p, t, instant);
+  },
+  animCam(p, t, instant) {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (instant || reduce) { this.camera.position.copy(p); this.controls.target.copy(t); this.controls.update(); this.dirty = true; return; }
+    const p0 = this.camera.position.clone(), t0 = this.controls.target.clone(); const t1 = performance.now();
+    const step = () => { const k = clamp((performance.now() - t1) / 600, 0, 1), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      this.camera.position.lerpVectors(p0, p, e); this.controls.target.lerpVectors(t0, t, e); this.controls.update(); this.dirty = true; if (k < 1) requestAnimationFrame(step); };
+    step();
+  },
+  focusRef(board, ref) {
+    this.init();
+    const B = this.boards[board]; if (!B) return;
+    const g = B.meshes.find(m => m.userData.ref === ref); if (!g) return;
+    this.only = null; this.applyMode();
+    const wp = new THREE.Vector3(); g.getWorldPosition(wp);
+    const dist = 55; const p = new THREE.Vector3(wp.x + dist * 0.5, wp.y + dist * (g.parent === B.bot ? -0.9 : 0.9), wp.z + dist * 0.7);
+    this.selComp = {board, ref}; this.highlightComp(); this.compInfo(board, ref);
+    setTimeout(() => this.animCam(p, wp), 60);
+  },
+  highlightComp() {
+    for (const B of Object.values(this.boards)) for (const g of B.meshes) {
+      const on = this.selComp && this.selComp.ref === g.userData.ref && B.data.name === this.selComp.board;
+      g.traverse(o => { if (o.isMesh && o.material && o.material.emissive) { if (!o.userData.baseEm) o.userData.baseEm = o.material.emissive.clone(); o.material.emissive.copy(on ? new THREE.Color(0x7a5a00) : o.userData.baseEm); } });
+    }
+    this.dirty = true;
+  },
+  bindPointer() {
+    const cv = $("#pcbCanvas"), tip = $("#pcbTip"), rc = new THREE.Raycaster(), mv = new THREE.Vector2();
+    let last = 0, down = null;
+    const pick = e => {
+      const r = cv.getBoundingClientRect(); mv.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+      rc.setFromCamera(mv, this.camera);
+      const objs = this.pickables.filter(o => { let v = true, p = o; while (p) { if (!p.visible) { v = false; break; } p = p.parent; } return v; });
+      const hit = rc.intersectObjects(objs, false)[0];
+      return hit ? hit.object.userData : null;
+    };
+    cv.addEventListener("pointermove", e => {
+      if (down) return;
+      const now = performance.now(); if (now - last < 40) return; last = now;
+      const u = pick(e);
+      const r = cv.getBoundingClientRect();
+      if (!u) { tip.style.display = "none"; if (this.hoverNet) { this.hoverNet = null; this.colorize(); } return; }
+      tip.style.display = "block"; tip.style.left = Math.min(r.width - 310, e.clientX - r.left + 14) + "px"; tip.style.top = (e.clientY - r.top + 14) + "px";
+      if (u.type === "net") {
+        if (this.hoverNet !== u.net) { this.hoverNet = u.net; this.colorize(); }
+        const n = this.netPins(u.net);
+        tip.innerHTML = `<b class="mono">${esc(u.net)}</b> <span class="dim">· ${this.LNAME[u.layer]} · ${u.board === "FC" ? "비행 컴퓨터" : "전원"}</span><div class="muted">${esc(NETDESC[u.net] || "")}</div><div class="dim" style="font-size:11.5px">${n.length}개 핀: ${esc(n.slice(0, 10).join(", "))}${n.length > 10 ? " …" : ""}</div>`;
+      } else {
+        if (this.hoverNet) { this.hoverNet = null; this.colorize(); }
+        const c = this.boards[u.board].data.comps.find(x => x.ref === u.ref);
+        tip.innerHTML = `<b>${esc(c.ref)}</b> <span class="muted">${esc(c.value)}</span><div class="muted" style="font-size:12px">${esc(c.desc)}</div>`;
+      }
+    });
+    cv.addEventListener("pointerleave", () => { tip.style.display = "none"; if (this.hoverNet) { this.hoverNet = null; this.colorize(); } });
+    cv.addEventListener("pointerdown", e => { down = {x: e.clientX, y: e.clientY}; });
+    cv.addEventListener("pointerup", e => {
+      const moved = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4; down = null;
+      if (moved) return;
+      const u = pick(e);
+      if (!u) { this.pinNet = null; this.selComp = null; this.colorize(); this.highlightComp(); return; }
+      if (u.type === "net") { this.pinNet = this.pinNet === u.net ? null : u.net; this.selComp = null; this.highlightComp(); this.colorize(); this.netInfoPanel(u.net); }
+      else { this.selComp = {board: u.board, ref: u.ref}; this.pinNet = null; this.colorize(); this.highlightComp(); this.compInfo(u.board, u.ref); }
+    });
+  },
+  netPins(net) { const out = []; for (const b of DATA.pcb.boards) for (const c of b.comps) for (const p of c.pins) if (p.net === net) out.push(`${c.ref}.${p.n}`); return out; },
+  netInfoPanel(net) {
+    const n = this.netPins(net);
+    $("#pcbInfo").innerHTML = `<h3>선택한 신호</h3><div class="mono" style="font-weight:800;font-size:15px">${esc(net)}</div><div class="muted" style="font-size:12.5px">${esc(NETDESC[net] || "")}</div><div class="dim" style="font-size:12px;margin-top:6px">${n.length}개 핀 · ${esc(n.join(", "))}</div>`;
+  },
+  compInfo(board, ref) {
+    const c = this.boards[board].data.comps.find(x => x.ref === ref);
+    $("#pcbInfo").innerHTML = `<h3>선택한 부품</h3><div style="font-weight:800;font-size:15px">${esc(ref)} <span class="muted" style="font-weight:600">${esc(c.value)}</span></div><div class="muted" style="font-size:12.5px;margin:2px 0 6px">${esc(c.desc)}</div>
+      <div class="dim" style="font-size:12px">${board === "FC" ? "비행 컴퓨터" : "전원"} 기판 · ${c.side === "B" ? "아랫면" : "윗면"} · 위치 (${c.x.toFixed(1)}, ${c.y.toFixed(1)}) mm · 회전 ${c.rot}°</div>
+      <button class="btn" style="margin-top:8px" id="toSch">회로도에서 보기 →</button>`;
+    $("#toSch").onclick = () => { showTab("sch"); const sh = board === "FC" ? "fc" : "pwr"; if (SCH.sheet !== sh) SCH.show(sh); SCH.select(ref); SCH.centerOn(ref); };
+  },
+};
+
+/* ---------- simple component models ---------- */
+const COMP3D = {
+  mats: {},
+  mat(col, o = {}) { const k = col + JSON.stringify(o); if (!this.mats[k]) this.mats[k] = new THREE.MeshStandardMaterial(Object.assign({color: col, roughness: 0.55, metalness: 0.1}, o)); return this.mats[k]; },
+  box(w, d, h, col, x = 0, y = 0, z = 0, o) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), this.mat(col, o)); m.position.set(x, z + h / 2, -y); return m; },
+  cyl(r, h, col, x = 0, y = 0, z = 0, seg = 24, o) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), this.mat(col, o)); m.position.set(x, z + h / 2, -y); return m; },
+  label(text, w, d, z, opts = {}) {
+    const cv = document.createElement("canvas"); const S = 256; cv.width = S * Math.max(1, Math.round(w / d)); cv.height = S;
+    const x = cv.getContext("2d"); x.fillStyle = opts.bg || "rgba(0,0,0,0)"; x.fillRect(0, 0, cv.width, cv.height);
+    x.fillStyle = opts.fg || "#222"; x.textAlign = "center"; x.textBaseline = "middle";
+    const lines = text.split("\n"); const fs = opts.fs || 44;
+    lines.forEach((ln, i) => { x.font = `${i === 0 ? 800 : 600} ${i === 0 ? fs : fs * 0.7}px sans-serif`; x.fillText(ln, cv.width / 2, cv.height / 2 + (i - (lines.length - 1) / 2) * fs * 1.15); });
+    const t = new THREE.CanvasTexture(cv);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({map: t, transparent: true, depthWrite: false}));
+    m.rotation.x = -Math.PI / 2; m.position.y = z + 0.01; if (opts.rot) m.rotation.z = opts.rot;
+    return m;
+  },
+  build(c, b) {
+    const m = c.model, g = new THREE.Group(), K = m.kind, dn = c.side === "B" && !m.tht_no_mirror ? -1 : 1;
+    const bottom = c.side === "B";
+    const z0 = bottom ? 0 : 0;
+    const add = o => { if (bottom) { o.position.y = -o.position.y; } g.add(o); return o; };
+    const W = m.w, D = m.d, Hh = m.h;
+    if (K === "pico") {
+      add(this.box(W, D, 1.0, 0x1f7a3a, 0, 0, 0));
+      add(this.box(7, 7, 0.9, 0x1b1c1f, 0, 2.5, 1.0));
+      add(this.box(5, 6, 0.8, 0x26272b, 0, -6.5, 1.0));
+      add(this.box(8, 5.6, 2.7, 0xc8ccd3, 0, D / 2 - 2.2, 1.0, {metalness: 0.3, roughness: 0.3}));
+      add(this.box(3.6, 2.6, 1.2, 0xf0f0f0, -4, 10.5, 1.0));
+      add(this.box(1.6, 0.8, 0.5, 0x2ecc71, 4.5, 12.5, 1.0));
+      for (let i = 0; i < 20; i++) for (const sx of [-1, 1]) add(this.cyl(0.55, 1.02, 0xd8b45c, sx * 8.89, 24.13 - i * 2.54, 0, 10, {metalness: 0.3, roughness: 0.3}));
+      const l = this.label("Raspberry Pi Pico\nRP2040", 15, 6, 1.0, {fg: "#e8f5e9", fs: 40}); l.position.z = 17.5; l.rotation.z = Math.PI / 2; add(l);
+    } else if (K === "e22") {
+      add(this.box(W + 0.4, D + 0.4, 0.8, 0x1d3f8f, 0, 0, 0));
+      add(this.box(W - 1.2, D - 4, 1.8, 0xc9ccd1, 0, 1.2, 0.8, {metalness: 0.35, roughness: 0.28}));
+      const l = this.label("EBYTE\nE22-900T22S", W - 3, 9, 2.6, {fg: "#2a2f38", fs: 42}); l.rotation.z = Math.PI / 2; l.position.z = -1; add(l);
+      add(this.cyl(0.9, 0.5, 0xd8b45c, 5.2, -D / 2 + 2.2, 0.8, 16, {metalness: 0.3, roughness: 0.3}));
+    } else if (K === "wt901") {
+      add(this.box(W, D, 1.0, 0x1b2a6b, 0, 0, 0));
+      add(this.box(4, 4, 0.9, 0x18191c, 0, 1.2, 1.0));
+      add(this.box(2, 2, 0.8, 0x18191c, -3.5, -3, 1.0));
+      const l = this.label("WT901\n+Z ↑", 9, 4.5, 1.0, {fg: "#dbe4ff", fs: 52}); l.position.z = 3.5; add(l);
+    } else if (K === "sd") {
+      add(this.box(W, D, Hh, 0xb9bec7, 0, 0, 0, {metalness: 0.35, roughness: 0.3}));
+      add(this.box(11, 13, 0.7, 0x22252b, 0.6, -0.2, Hh));
+      const l = this.label("microSD", 8, 3, Hh + 0.7, {fg: "#cfd5de", fs: 60}); add(l);
+    } else if (K === "helix") {
+      class Helix extends THREE.Curve { getPoint(t, tg = new THREE.Vector3()) { const a = t * Math.PI * 2 * 9; return tg.set(2.4 * Math.cos(a), 1.2 + t * (Hh - 1.6), 2.4 * Math.sin(a)); } }
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new Helix(), 400, 0.32, 8), this.mat(0xd99a3a, {metalness: 0.35, roughness: 0.3})));
+      g.add(this.cyl(0.35, 1.3, 0xd99a3a, 0, 0, 0, 10, {metalness: 0.35}));
+    } else if (K === "socket" || K === "header" || K === "header2") {
+      const base = K === "header" || K === "header2" ? 2.5 : Hh;
+      add(this.box(W, D, base, 0x17181b, 0, 0, 0));
+      const pins = c.pins;
+      for (const p of pins) {
+        const lx = (p.x - c.x), ly = (p.y - c.y);
+        const a = -c.rot * Math.PI / 180, rx = lx * Math.cos(a) - ly * Math.sin(a), ry = lx * Math.sin(a) + ly * Math.cos(a);
+        if (K === "socket") { const h = this.box(1.0, 1.0, 0.05, 0x050505, rx, ry, base); add(h); }
+        else { add(this.box(0.64, 0.64, Hh, 0xe0bf63, rx, ry, 0, {metalness: 0.3, roughness: 0.25})); }
+      }
+    } else if (K === "jstxh") {
+      add(this.box(W, D, Hh, 0xf0ead8, 0, 0, 0, {roughness: 0.75}));
+      add(this.box(W - 1.4, D - 2.2, 0.05, 0x9c9277, 0, 0.6, Hh));
+    } else if (K === "tact") {
+      add(this.box(W, D, 1.2, 0xbfc3ca, 0, 0, 0, {metalness: 0.3, roughness: 0.3}));
+      add(this.cyl(0.9, 0.6, 0x1b1b1e, 0, 0, 1.2));
+    } else if (K === "buzzer") {
+      add(this.cyl(W / 2, Hh, 0x18191b, 0, 0, 0, 36));
+      add(this.cyl(0.9, 0.05, 0x050505, 0, 0, Hh, 16));
+    } else if (K === "ind") {
+      add(this.box(W, D, Hh, 0x45484d, 0, 0, 0, {roughness: 0.8}));
+      const l = this.label("4R7", W * 0.8, D * 0.5, Hh, {fg: "#cfd3da", fs: 90}); add(l);
+    } else if (K === "ecap") {
+      add(this.cyl(W / 2, Hh, 0x2b2f36, 0, 0, 0, 36));
+      add(this.cyl(W / 2 - 0.2, 0.05, 0xc9ccd1, 0, 0, Hh, 36, {metalness: 0.3}));
+      add(this.box(W * 0.25, 0.4, 0.06, 0x8f97a6, W * 0.25, 0, Hh + 0.02));
+    } else if (K === "tant") {
+      add(this.box(W, D, Hh, 0xe0b000));
+      add(this.box(0.6, D, Hh + 0.02, 0x7a5f00, -W / 2 + 0.5, 0, 0));
+    } else if (K === "lga") {
+      add(this.box(W, D, Hh, 0xb3b7bd, 0, 0, 0, {metalness: 0.3, roughness: 0.3}));
+      add(this.cyl(0.18, 0.02, 0x111111, 0.4, 0.4, Hh, 12));
+    } else if (K === "ic") {
+      add(this.box(W, D, Hh, 0x1d1e21, 0, 0, 0));
+      for (const p of c.pins) {
+        const lx = (p.x - c.x), ly = (p.y - c.y), a = -c.rot * Math.PI / 180;
+        const rx = lx * Math.cos(a) - ly * Math.sin(a), ry = lx * Math.sin(a) + ly * Math.cos(a);
+        add(this.box(0.4, Math.abs(ry) > 0.3 ? 0.9 : 0.4, 0.25, 0xc9ccd1, rx, ry * 0.95, 0, {metalness: 0.3, roughness: 0.3}));
+      }
+      if (m.text) { const l = this.label(m.text, W * 0.8, D * 0.6, Hh, {fg: "#c9ccd2", fs: 80}); add(l); }
+    } else if (K === "res" || K === "cap" || K === "fuse" || K === "led" || K === "diode") {
+      const body = K === "res" ? 0x1b1b1d : K === "cap" ? 0xb38a56 : K === "fuse" ? 0xe9e4d4 : K === "led" ? 0xf2f2ee : 0x1b1b1d;
+      add(this.box(W * 0.62, D, Hh, body));
+      for (const sx of [-1, 1]) add(this.box(W * 0.2, D, Hh, 0xd5d8de, sx * W * 0.4, 0, 0, {metalness: 0.3, roughness: 0.3}));
+      if (K === "led") add(this.box(W * 0.5, D * 0.7, 0.05, m.color, 0, 0, Hh, {emissive: m.color, emissiveIntensity: 0.35}));
+      if (K === "diode") add(this.box(W * 0.1, D, Hh + 0.01, 0xbfc3ca, -W * 0.22, 0, 0));
+    } else {
+      add(this.box(W, D, Hh || 1, m.color || 0x333333));
+    }
+    return g;
+  },
+};
+
+/* ===================================================================== ground-station simulation */
+const G0 = 9.80665;
+const MOTORS = {
+  G: {name: "G 등급 · 평균 80 N · 1.5 s", impulse: 120, burn: 1.5, prop: 0.062},
+  H: {name: "H 등급 · 평균 150 N · 1.6 s", impulse: 240, burn: 1.6, prop: 0.125},
+  I: {name: "I 등급 · 평균 200 N · 2.0 s", impulse: 400, burn: 2.0, prop: 0.21},
+};
+for (const m of Object.values(MOTORS)) {
+  m.k = 1; let s = 0; for (let t = 0; t < m.burn + 0.2; t += 0.001) s += thrustRaw(m, t) * 0.001; m.k = m.impulse / s;
+}
+function thrustRaw(m, t) {
+  if (t < 0 || t > m.burn + 0.12) return 0;
+  const avg = m.impulse / m.burn;
+  if (t < 0.06) return 1.3 * avg * t / 0.06;
+  if (t <= m.burn) return avg * (1.3 - 0.45 * (t - 0.06) / (m.burn - 0.06));
+  return 0.85 * avg * (1 - (t - m.burn) / 0.12);
+}
+const thrust = (m, t) => thrustRaw(m, t) * m.k;
+const ROCKET = {mDry: 2.05, cd: 0.55, area: Math.PI * 0.052 * 0.052, chuteCd: 1.5, chuteArea: Math.PI * 0.45 * 0.45, rail: 1.5, railTilt: 2 * Math.PI / 180};
+const FIELD = {P0: 100680, Pstd: 101325, elev: 50};
+const STATES = ["SAFE", "ARMED", "BOOST", "COAST", "DESCENT", "LANDED"];
+const STATE_KO = {SAFE: "SAFE 안전", ARMED: "ARMED 무장", BOOST: "BOOST 추진", COAST: "COAST 관성 상승", DESCENT: "DESCENT 낙하산 하강", LANDED: "LANDED 착지"};
+const RES_KO = {0: "완료", 1: "키 불일치", 2: "ARM 필요", 3: "추진 중 거부", 4: "움직이는 중", 5: "보정 중", 6: "이미 사출됨", 7: "비행 중 불가"};
+const T = {TELEM: 0x11, PING: 0x20, ARM: 0x21, FIRE: 0x22, CALIB: 0x23, CFG: 0x24};
+const KEY = 0x2B7E1516;
+let rnd = (() => { let s = 12345; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 1e9) / 1e9; }; })();
+const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+/* ---------- small vector / quaternion helpers ---------- */
+const V = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  mul: (a, s) => [a[0] * s, a[1] * s, a[2] * s], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  len: a => Math.hypot(a[0], a[1], a[2]), norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+};
+const Q = {
+  axis: (ax, an) => { const s = Math.sin(an / 2); return [Math.cos(an / 2), ax[0] * s, ax[1] * s, ax[2] * s]; },
+  mul: (a, b) => [a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3], a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+    a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1], a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0]],
+  conj: q => [q[0], -q[1], -q[2], -q[3]],
+  rot: (q, v) => { const p = Q.mul(Q.mul(q, [0, v[0], v[1], v[2]]), Q.conj(q)); return [p[1], p[2], p[3]]; },
+  fromTo: (a, b) => { const c = V.cross(a, b), d = V.dot(a, b); if (d < -0.9999) return [0, 1, 0, 0]; const q = [1 + d, c[0], c[1], c[2]]; const l = Math.hypot(...q); return q.map(x => x / l); },
+  norm: q => { const l = Math.hypot(...q); return q.map(x => x / l); },
+  euler: q => { const [w, x, y, z] = q; return [Math.atan2(2 * (w * x + y * z), 1 - 2 * (x * x + y * y)), Math.asin(clamp(2 * (w * y - z * x), -1, 1)), Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))]; },
+  fromEuler: (r, p, y) => { const cr = Math.cos(r / 2), sr = Math.sin(r / 2), cp = Math.cos(p / 2), sp = Math.sin(p / 2), cy = Math.cos(y / 2), sy = Math.sin(y / 2);
+    return [cr * cp * cy + sr * sp * sy, sr * cp * cy - cr * sp * sy, cr * sp * cy + sr * cp * sy, cr * cp * sy - sr * sp * cy]; },
+};
+function crc16(bytes) { let c = 0xFFFF; for (const b of bytes) { c ^= b << 8; for (let i = 0; i < 8; i++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; } return c; }
+function frame(type, payload) { const body = [payload.length, type, ...payload]; const c = crc16(body); return [0xAA, 0x55, ...body, c >> 8, c & 0xFF]; }
+function parseFrame(b) {
+  if (b.length < 6 || b[0] !== 0xAA || b[1] !== 0x55) return null;
+  const len = b[2]; if (b.length !== len + 6) return null;
+  const body = b.slice(2, 4 + len), c = crc16(body);
+  if (((b[4 + len] << 8) | b[5 + len]) !== c) return {crcErr: true};
+  return {type: b[3], payload: b.slice(4, 4 + len)};
+}
+const hex = b => b.map(x => x.toString(16).toUpperCase().padStart(2, "0")).join(" ");
+
+/* ---------- physics + flight computer ---------- */
+const SIM = {
+  reset() {
+    rnd = (() => { let s = 0x9E3779B9 ^ ((Date.now() / 1000) | 0); return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 1e9) / 1e9; }; })();
+    this.t = 0; this.ign = null; this.motor = MOTORS[$("#sMotor").value || "H"];
+    this.wind = +$("#sWind").value; this.fault = $("#sFault").value; this.lossInj = +$("#sLoss").value / 100;
+    this.pos = [0, 0, 0]; this.vel = [0, 0, 0];
+    this.u = V.norm([-Math.sin(ROCKET.railTilt), 0, Math.cos(ROCKET.railTilt)]);
+    this.w = [0, 0, 0]; this.spin = 0; this.spinRate = 0;
+    this.onRail = true; this.railDist = 0; this.landed = false; this.deployT = null; this.chute = 0; this.noseOff = 0; this.impact = null;
+    this.maxAlt = 0; this.apogeeT = null; this.truthAlt = 0; this.gust = 0;
+    this.q = this.orient();
+    this.fc = FC.make();
+    this.events = [];
+    this.pending = [];
+    RADIO.reset();
+  },
+  orient() { const q1 = Q.fromTo([0, 0, 1], this.u); return Q.norm(Q.mul(q1, Q.axis([0, 0, 1], this.spin))); },
+  ignite() { if (this.ign !== null) return; this.ign = this.t; GS.event("점화 (지상 발사 스위치)", "ign"); },
+  rho(h) { return 1.225 * Math.pow(Math.max(0.1, 1 - 2.25577e-5 * (FIELD.elev + h)), 4.2559); },
+  windAt(z) { const base = this.wind * Math.pow(Math.max(1, z) / 10, 0.14); return [base * (1 + 0.25 * this.gust), 0, 0]; },
+  step(dt) {
+    this.t += dt;
+    this.gust += (-this.gust * 0.5 + gauss() * 0.9) * dt;
+    const tf = this.ign === null ? -1 : this.t - this.ign;
+    const m = this.motor;
+    const burned = tf <= 0 ? 0 : clamp(tf / (m.burn + 0.1), 0, 1);
+    const mass = ROCKET.mDry + m.prop * (1 - burned);
+    const F = thrust(m, tf);
+    const z = this.pos[2];
+    const rho = this.rho(z);
+    const vrel = V.sub(this.vel, this.windAt(z));
+    const vr = V.len(vrel);
+    const qd = 0.5 * rho * vr * vr;
+    let acc;
+    if (this.landed) { this.vel = [0, 0, 0]; acc = [0, 0, 0]; }
+    else if (this.onRail) {
+      const along = (F - qd * ROCKET.cd * ROCKET.area * Math.sign(V.dot(this.vel, this.u)) - mass * G0 * this.u[2]) / mass;
+      let v = V.dot(this.vel, this.u) + along * dt;
+      if (v < 0) v = 0;
+      this.vel = V.mul(this.u, v);
+      this.railDist += v * dt;
+      acc = V.mul(this.u, v > 0 ? along : 0);
+      if (this.railDist > ROCKET.rail) { this.onRail = false; GS.truthEvent("레일 이탈 " + v.toFixed(1) + " m/s"); }
+    } else {
+      let fd = [0, 0, 0];
+      if (vr > 0.01) {
+        const body = qd * ROCKET.cd * ROCKET.area * (this.deployT !== null ? 1.4 : 1);
+        const chute = this.chute > 0 ? qd * ROCKET.chuteCd * ROCKET.chuteArea * this.chute : 0;
+        fd = V.mul(vrel, -(body + chute) / vr);
+      }
+      acc = V.add(V.add(V.mul(this.u, F / mass), V.mul(fd, 1 / mass)), [0, 0, -G0]);
+      this.vel = V.add(this.vel, V.mul(acc, dt));
+    }
+    this.acc = acc;
+    this.pos = V.add(this.pos, V.mul(this.vel, dt));
+    if (!this.onRail && !this.landed && this.pos[2] <= 0 && this.ign !== null && this.t - this.ign > 1) {
+      this.pos[2] = 0; this.landed = true; this.impact = V.len(this.vel); this.vel = [0, 0, 0];
+      GS.truthEvent(`지면 도달 · 충돌 속도 ${this.impact.toFixed(1)} m/s`);
+    }
+    if (this.pos[2] > this.maxAlt) { this.maxAlt = this.pos[2]; }
+    else if (this.apogeeT === null && this.ign !== null && tf > 2 && this.pos[2] < this.maxAlt - 0.01) { this.apogeeT = this.t; GS.truthEvent(`실제 정점 ${this.maxAlt.toFixed(1)} m (시뮬레이션 참값)`); }
+    // attitude: weathercock while flying, hang under the chute after deployment
+    if (!this.onRail && !this.landed) {
+      if (this.deployT === null) {
+        if (vr > 3) {
+          const d = V.mul(vrel, 1 / vr);
+          const e = V.cross(this.u, d);
+          const K = 0.059, C = 0.073;
+          let wp = V.sub(this.w, V.mul(this.u, V.dot(this.w, this.u)));
+          const alpha = V.sub(V.mul(e, K * qd), V.mul(wp, C * Math.sqrt(qd)));
+          this.w = V.add(wp, V.mul(alpha, dt));
+          const wl = V.len(this.w);
+          if (wl > 1e-6) { const qq = Q.axis(V.mul(this.w, 1 / wl), wl * dt); this.u = V.norm(Q.rot(qq, this.u)); }
+        }
+        this.spinRate = clamp(0.012 * vr, 0, 2.0);
+      } else {
+        const ts = this.t - this.deployT;
+        const sw = 0.33 * Math.sin(0.9 * ts) * Math.exp(-ts / 40) + 0.08 * Math.sin(2.3 * ts);
+        const tgt = V.norm([Math.sin(0.38 + sw), Math.sin(0.12 * Math.sin(0.5 * ts)), Math.cos(0.38 + sw)]);
+        this.u = V.norm(V.add(this.u, V.mul(V.sub(tgt, this.u), clamp(dt * 1.6, 0, 1))));
+        this.spinRate += (0.35 - this.spinRate) * dt * 0.5;
+        this.chute = clamp(ts / 1.2, 0, 1);
+        this.noseOff = clamp(ts / 0.6, 0, 1);
+      }
+      this.spin += this.spinRate * dt;
+    }
+    if (this.landed && this.deployT !== null) { this.u = V.norm(V.add(this.u, V.mul(V.sub([0.98, 0, 0.2], this.u), clamp(dt * 0.8, 0, 1)))); }
+    this.q = this.orient();
+    this.truthAlt = this.pos[2];
+  },
+  deploy() { if (this.deployT !== null) return; this.deployT = this.t; },
+};
+
+const FC = {
+  make() {
+    return {state: "SAFE", t: 0, pref: FIELD.Pstd, alt: 0, vz: 0, altMax: 0, baroZero: false, accCal: false, attZero: false, cal: null,
+      bias: [0.12, -0.08, 0.05], residual: [0, 0, 0], mount: Q.mul(Q.axis([1, 0, 0], 1.2 * Math.PI / 180), Q.axis([0, 1, 0], -0.8 * Math.PI / 180)),
+      heading: 137 * Math.PI / 180, qref: null, servo: 0, servoPower: false, deployed: false, method: null, autoDeploy: true, backup: 16,
+      tLaunch: null, tBurnout: null, belowCnt: 0, accCnt: 0, burnCnt: 0, vi: 0, landCnt: 0, seq: 0, cmdEcho: 0, cmdRes: 0, lastSeqs: new Set(),
+      pHist: [], aHist: [], baroFrozen: null, telemT: 0, vbat: 8.12, temp: 17, sensor: null, lastFix: 0};
+  },
+  sense(fc) {
+    const s = SIM;
+    // barometer
+    let P = FIELD.P0 * Math.pow(1 - 2.25577e-5 * s.pos[2], 5.25588);
+    if (s.deployT !== null && s.t - s.deployT < 0.15) P -= 45;
+    P += gauss() * 1.4;
+    if (s.fault === "baro" && fc.tLaunch !== null && s.t - fc.tLaunch > 3) { if (fc.baroFrozen === null) fc.baroFrozen = fc.pLast; P = fc.baroFrozen; }
+    fc.pLast = P;
+    // accelerometer (body frame, g) + WT901 internal fusion angles
+    const sf = V.sub(s.acc || [0, 0, 0], [0, 0, -G0]);
+    const qs = Q.mul(s.q, fc.mount);
+    let fb = V.mul(Q.rot(Q.conj(qs), sf), 1 / G0);
+    if (s.landed || (s.ign === null)) fb = V.add(fb, [gauss() * 0.004, gauss() * 0.004, gauss() * 0.004]);
+    const b = fc.accCal ? fc.residual : fc.bias;
+    fb = V.add(fb, [b[0] + gauss() * 0.008, b[1] + gauss() * 0.008, b[2] + gauss() * 0.008]).map(v => clamp(v, -16, 16));
+    if (fc.cal && fc.cal.type === "acc") fc.cal.sum = V.add(fc.cal.sum, fb), fc.cal.n++;
+    const qh = Q.mul(Q.axis([0, 0, 1], fc.heading), qs);
+    const qrep = fc.qref ? Q.mul(Q.conj(fc.qref), qh) : qh;
+    const eu = Q.euler(qrep).map(v => v + gauss() * 0.0015);
+    fc.qsensor = qh;
+    return {P, acc: fb, eu};
+  },
+  tick(fc, dt) {
+    const s = SIM, se = this.sense(fc);
+    fc.t += dt;
+    fc.pHist.push(se.P); if (fc.pHist.length > 25) fc.pHist.shift();
+    const raw = 44330.8 * (1 - Math.pow(se.P / fc.pref, 0.190263));
+    if (!fc.started) { fc.alt = raw; fc.vz = 0; fc.started = true; }
+    // alpha-beta filter
+    const ap = fc.alt + fc.vz * dt, r = raw - ap;
+    fc.alt = ap + 0.18 * r; fc.vz = fc.vz + (0.016 / dt) * r;
+    fc.raw = raw;
+    const amag = V.len(se.acc);
+    fc.acc = se.acc; fc.eu = se.eu; fc.amag = amag;
+    fc.aHist.push(amag); if (fc.aHist.length > 25) fc.aHist.shift();
+    { const mu = fc.aHist.reduce((a, b) => a + b, 0) / fc.aHist.length; const sd = Math.sqrt(fc.aHist.reduce((a, b) => a + (b - mu) * (b - mu), 0) / fc.aHist.length); fc.still = fc.aHist.length >= 20 && sd < 0.02; }
+    if (fc.state === "BOOST" || fc.state === "COAST") fc.altMax = Math.max(fc.altMax, fc.alt);
+    // vertical acceleration from attitude (for the inertial apogee check)
+    const qa = fc.qsensor ? Q.mul(Q.conj(Q.axis([0, 0, 1], fc.heading)), fc.qsensor) : s.q;
+    const aw = Q.rot(qa, V.mul(se.acc, G0));
+    if (fc.tLaunch !== null && fc.state !== "DESCENT" && fc.state !== "LANDED") fc.vi += (aw[2] - G0) * dt;
+    // calibration in progress
+    if (fc.cal && s.t >= fc.cal.until) {
+      if (fc.cal.type === "acc") { const mean = V.mul(fc.cal.sum, 1 / Math.max(1, fc.cal.n)); fc.residual = V.add(V.sub(fc.bias, V.sub(mean, [0, 0, 1])), [gauss() * 0.002, gauss() * 0.002, gauss() * 0.002]); fc.accCal = true; GS.fcNote(`가속도 보정 완료 · 오프셋 (${fc.bias.map((v, i) => (mean[i] - (i === 2 ? 1 : 0)).toFixed(3)).join(", ")}) g 저장`); }
+      fc.cal = null;
+    }
+    const tl = fc.tLaunch === null ? 0 : s.t - fc.tLaunch;
+    switch (fc.state) {
+      case "ARMED":
+        if (amag > 2.5) fc.accCnt++; else fc.accCnt = 0;
+        if (fc.accCnt >= 3 || (fc.baroZero && fc.alt > 25)) { fc.state = "BOOST"; fc.tLaunch = s.t; fc.vi = 0; fc.altMax = fc.alt; GS.fcEvent("발사 감지", "launch"); }
+        break;
+      case "BOOST":
+        if (se.acc[2] < 0.6) fc.burnCnt++; else fc.burnCnt = 0;
+        if (fc.burnCnt >= 3 || tl > 5) { fc.state = "COAST"; fc.tBurnout = s.t; GS.fcEvent("연소 종료 감지", "burnout"); }
+        break;
+      case "COAST": {
+        const lock = tl > (fc.tBurnout ? fc.tBurnout - fc.tLaunch : 1.6) + 1.0;
+        if (fc.vz < -1.0 && fc.alt < fc.altMax - 1.5) fc.belowCnt++; else fc.belowCnt = 0;
+        const autoOk = fc.autoDeploy && s.fault !== "noapogee";
+        if (lock && autoOk && fc.belowCnt >= 5 && fc.baroFrozen === null) this.deploy(fc, "기압 정점 감지");
+        else if (lock && autoOk && fc.baroFrozen !== null && fc.vi < 0) this.deploy(fc, "가속도 적분 (속도 0 교차)");
+        else if (tl > fc.backup) this.deploy(fc, "백업 타이머");
+        break;
+      }
+      case "DESCENT":
+        if (Math.abs(fc.vz) < 0.6 && Math.abs(amag - 1) < 0.08) fc.landCnt++; else fc.landCnt = 0;
+        if (fc.landCnt > 150) { fc.state = "LANDED"; GS.fcEvent("착지 감지 · 회수 부저 작동", "land"); }
+        if (s.t - fc.deployT > 3) fc.servoPower = false;
+        break;
+      case "LANDED":
+        break;
+    }
+    if (fc.state === "COAST" && fc.deployed) fc.state = "DESCENT";
+    if (fc.state === "BOOST" && fc.deployed) fc.state = "DESCENT";
+    if (fc.state !== "SAFE") fc.vbat = Math.max(7.2, fc.vbat - dt * 0.00004);
+    fc.vbatNow = fc.vbat - (fc.servoPower ? 0.08 : 0) - (s.deployT !== null && s.t - s.deployT < 0.8 ? 0.35 : 0) + gauss() * 0.004;
+  },
+  deploy(fc, why) {
+    if (fc.deployed) return;
+    fc.deployed = true; fc.method = why; fc.servo = 90; fc.servoPower = true; fc.deployT = SIM.t;
+    if (fc.state === "COAST" || fc.state === "BOOST") fc.state = "DESCENT";
+    const v = V.len(SIM.vel);
+    SIM.deploy();
+    GS.fcEvent(`낙하산 사출 · ${why}${v > 25 ? ` · ⚠ 사출 속도 ${v.toFixed(0)} m/s (낙하산 손상 위험)` : ""}`, "deploy");
+  },
+  telemetry(fc) {
+    fc.seq = (fc.seq + 1) & 0xFFFF;
+    const buf = new ArrayBuffer(26), dv = new DataView(buf);
+    const flags = (fc.baroZero ? 1 : 0) | (fc.accCal ? 2 : 0) | (fc.attZero ? 4 : 0) | (fc.servoPower ? 8 : 0) | (fc.deployed ? 16 : 0) | (fc.autoDeploy ? 32 : 0) | 64 | (fc.cal ? 128 : 0);
+    dv.setUint16(0, fc.seq, true); dv.setUint8(2, STATES.indexOf(fc.state)); dv.setUint8(3, flags);
+    dv.setInt16(4, clamp(Math.round(fc.alt * 10), -32768, 32767), true); dv.setInt16(6, clamp(Math.round(fc.vz * 100), -32768, 32767), true);
+    for (let i = 0; i < 3; i++) dv.setInt16(8 + 2 * i, clamp(Math.round(fc.acc[i] * 1000), -32768, 32767), true);
+    for (let i = 0; i < 3; i++) dv.setInt16(14 + 2 * i, clamp(Math.round(fc.eu[i] * 180 / Math.PI * 100), -32768, 32767), true);
+    dv.setUint16(20, Math.round(fc.vbatNow * 1000), true); dv.setInt8(22, Math.round(fc.temp + gauss() * 0.2));
+    dv.setUint16(23, fc.cmdEcho, true); dv.setUint8(25, fc.cmdRes);
+    return frame(T.TELEM, [...new Uint8Array(buf)]);
+  },
+  command(fc, bytes) {
+    const f = parseFrame(bytes);
+    if (!f || f.crcErr) return;
+    const p = f.payload, dv = new DataView(new Uint8Array(p).buffer);
+    const seq = dv.getUint16(0, true), key = dv.getUint32(2, true);
+    if (fc.lastSeqs.has(seq)) return;
+    fc.lastSeqs.add(seq); if (fc.lastSeqs.size > 64) fc.lastSeqs.delete(fc.lastSeqs.values().next().value);
+    let res = 0;
+    const s = SIM;
+    const still = !!fc.still && fc.tLaunch === null;
+    if (key !== KEY) res = 1;
+    else if (f.type === T.PING) res = 0;
+    else if (f.type === T.ARM) {
+      const on = p[6] === 1;
+      if (on) { if (fc.state === "SAFE") { fc.state = "ARMED"; fc.servoPower = true; fc.servo = 0; GS.fcEvent("ARM · 서보 전원 ON · 발사 감지 시작", "arm"); } }
+      else { if (fc.state === "ARMED") { fc.state = "SAFE"; fc.servoPower = false; GS.fcEvent("DISARM · 서보 전원 OFF", "arm"); } else if (fc.state !== "SAFE") res = 7; }
+    } else if (f.type === T.FIRE) {
+      if (p[6] !== 0xA5 || p[7] !== 0x5A) res = 1;
+      else if (fc.state === "SAFE") res = 2;
+      else if (fc.state === "BOOST") res = 3;
+      else if (fc.deployed) res = 6;
+      else this.deploy(fc, fc.state === "ARMED" ? "지상 사출 시험 (무선 명령)" : "지상국 무선 명령");
+    } else if (f.type === T.CALIB) {
+      const m = p[6];
+      if (fc.tLaunch !== null) res = 7;
+      else if (!still) res = 4;
+      else if (fc.cal) res = 5;
+      else {
+        if (m & 1) { fc.pref = fc.pHist.reduce((a, b) => a + b, 0) / fc.pHist.length; fc.baroZero = true; fc.alt = 0; fc.vz = 0; GS.fcNote(`기압 영점 · 기준 기압 ${(fc.pref / 100).toFixed(2)} hPa`); }
+        if (m & 2) { fc.cal = {type: "acc", until: s.t + 3, sum: [0, 0, 0], n: 0}; GS.fcNote("가속도 보정 시작 (3초간 움직이지 마세요)"); }
+        if (m & 4) { fc.qref = fc.qsensor; fc.attZero = true; GS.fcNote("자세 영점 · 현재 자세 = 0°"); }
+      }
+    } else if (f.type === T.CFG) {
+      fc.autoDeploy = !!(p[6] & 1); fc.backup = p[7];
+      GS.fcNote(`설정 변경 · 자동 사출 ${fc.autoDeploy ? "켬" : "끔"} · 백업 ${fc.backup} s`);
+    }
+    fc.cmdEcho = seq; fc.cmdRes = res;
+  },
+};
+
+/* ---------- radio link ---------- */
+const GSPOS = [100, 0, 1.5];
+const RADIO = {
+  reset() { this.nextTx = 0.05; this.window = null; this.stats = {rx: [], sent: 0, lost: 0}; this.rssi = null; this.snr = null; },
+  budget() {
+    const s = SIM;
+    const d = Math.max(3, V.len(V.sub([s.pos[0], s.pos[1], s.pos[2] + 0.3], GSPOS)));
+    const fspl = 20 * Math.log10(d) + 31.7;
+    const los = V.norm(V.sub(GSPOS, s.pos));
+    const ct = Math.abs(V.dot(los, s.u)), st2 = Math.max(0.03, 1 - ct * ct);
+    const gt = -1 + 10 * Math.log10(st2);
+    let extra = 3;
+    if (s.pos[2] < 2 && d > 40) extra += 18 + Math.min(14, (d - 40) / 25);
+    const fade = gauss() * 2.2;
+    const rssi = 13 + gt + 9 - fspl - extra + fade;
+    return {d, rssi, snr: rssi + 117};
+  },
+  deliver(prob) { return rnd() < prob; },
+  step() {
+    const s = SIM;
+    while (s.t >= this.nextTx) {
+      const fc = s.fc;
+      const tx = this.nextTx;
+      this.nextTx += 0.2;
+      const bytes = FC.telemetry(fc);
+      const air = (bytes.length + 8) * 8 / 9600;
+      const lb = this.budget();
+      this.rssi = lb.rssi; this.snr = lb.snr; this.dist = lb.d;
+      const dead = (s.fault === "radio" && fc.tLaunch !== null && s.t - fc.tLaunch > 5);
+      const pOk = dead ? 0 : (1 / (1 + Math.exp(-(lb.snr + 7) * 1.3))) * (1 - s.lossInj);
+      const ok = this.deliver(pOk);
+      this.stats.sent++;
+      if (ok) s.pending.push({t: tx + air, to: "GS", bytes, rssi: lb.rssi, snr: lb.snr});
+      else { this.stats.lost++; if (!dead && rnd() < 0.35) { const bad = bytes.slice(); bad[8 + ((rnd() * 10) | 0)] ^= 0x10; s.pending.push({t: tx + air, to: "GS", bytes: bad, rssi: lb.rssi, snr: lb.snr}); } }
+      // command window right after the telemetry transmission
+      const cmd = GS.nextCommand(tx + air);
+      if (cmd) {
+        const cair = (cmd.length + 8) * 8 / 9600;
+        const pc = dead ? 0 : (1 / (1 + Math.exp(-(lb.snr + 7) * 1.3))) * (1 - s.lossInj);
+        if (this.deliver(pc)) s.pending.push({t: tx + air + 0.004 + cair, to: "FC", bytes: cmd});
+      }
+    }
+  },
+};
+
+/* ---------- ground-station state + UI ---------- */
+const GS = {
+  ready: false, running: false, speed: 1, cmdSeq: 0, queue: [], log: [], data: null, last: null, hover: null,
+  init() {
+    if (this.ready) return;
+    for (const [k, m] of Object.entries(MOTORS)) $("#sMotor").insertAdjacentHTML("beforeend", `<option value="${k}"${k === "H" ? " selected" : ""}>${m.name}</option>`);
+    for (let s = 8; s <= 30; s++) $("#cTimer").insertAdjacentHTML("beforeend", `<option${s === 16 ? " selected" : ""}>${s}</option>`);
+    $("#sWind").oninput = e => { $("#sWindV").textContent = e.target.value; SIM.wind = +e.target.value; this.predict(); };
+    $("#sLoss").oninput = e => { $("#sLossV").textContent = e.target.value; SIM.lossInj = +e.target.value / 100; };
+    $("#sFault").onchange = e => { SIM.fault = e.target.value; };
+    $("#sMotor").onchange = () => { if (SIM.ign === null) SIM.motor = MOTORS[$("#sMotor").value]; this.predict(); };
+    $("#simReset").onclick = () => this.reset();
+    $("#simLaunch").onclick = () => this.launch();
+    $$("#simSpeed button").forEach(b => b.onclick = () => { this.speed = +b.dataset.x; $$("#simSpeed button").forEach(x => x.classList.toggle("on", x === b)); });
+    $("#cBaro").onclick = () => this.send(T.CALIB, [1], "기압 영점");
+    $("#cAcc").onclick = () => this.send(T.CALIB, [2], "가속도 보정");
+    $("#cAtt").onclick = () => this.send(T.CALIB, [4], "자세 영점");
+    $("#cPing").onclick = () => this.send(T.PING, [], "PING");
+    $("#cAuto").onchange = () => this.sendCfg();
+    $("#cTimer").onchange = () => this.sendCfg();
+    let armConfirm = 0;
+    $("#cArm").onclick = () => {
+      const stt = this.last ? this.last.state : "SAFE";
+      if (stt !== "SAFE" && stt !== "ARMED") return;
+      const armed = stt === "ARMED";
+      const now = performance.now();
+      if (now - armConfirm > 3000) { armConfirm = now; $("#cArm").classList.add("confirm"); $("#cArm").textContent = armed ? "한 번 더 눌러 DISARM" : "한 번 더 눌러 ARM 확정"; setTimeout(() => this.refreshArm(), 3000); return; }
+      armConfirm = 0; this.send(T.ARM, [armed ? 0 : 1], armed ? "DISARM" : "ARM"); this.refreshArm();
+    };
+    const fb = $("#cFire"); let hold = null;
+    const startHold = e => { if (fb.disabled) return; e.preventDefault(); const t0 = performance.now(); fb.setPointerCapture && e.pointerId !== undefined && fb.setPointerCapture(e.pointerId);
+      hold = setInterval(() => { const k = clamp((performance.now() - t0) / 1000, 0, 1); $("#fireProg").style.width = (k * 100) + "%"; if (k >= 1) { clearInterval(hold); hold = null; $("#fireProg").style.width = "0"; this.send(T.FIRE, [0xA5, 0x5A], "FIRE 사출"); } }, 30); };
+    const stopHold = () => { if (hold) { clearInterval(hold); hold = null; } $("#fireProg").style.width = "0"; };
+    fb.addEventListener("pointerdown", startHold); fb.addEventListener("pointerup", stopHold); fb.addEventListener("pointerleave", stopHold); fb.addEventListener("pointercancel", stopHold);
+    fb.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !hold && !e.repeat) startHold(e); });
+    fb.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") stopHold(); });
+    $("#pktTable").innerHTML = `<tr><th>바이트</th><th>필드</th><th>설명</th></tr>
+      <tr><td>0–1</td><td>AA 55</td><td>동기 바이트</td></tr><tr><td>2</td><td>LEN</td><td>페이로드 길이</td></tr><tr><td>3</td><td>TYPE</td><td>11 텔레메트리 · 20 PING · 21 ARM · 22 FIRE · 23 보정 · 24 설정</td></tr>
+      <tr><td colspan="3" class="dim">텔레메트리 페이로드 26 B: seq u16 · 상태 u8 · 플래그 u8 · 고도 i16(0.1 m) · 수직속도 i16(cm/s) · 가속도 xyz i16(mg) · 자세 롤/피치/요 i16(0.01°) · 배터리 u16(mV) · 온도 i8 · 명령 에코 u16 · 결과 u8</td></tr>
+      <tr><td colspan="3" class="dim">명령 페이로드: seq u16 · 팀 키 u32 · 인자 (FIRE는 A5 5A). 수신 확인이 올 때까지 매 수신 창(텔레메트리 직후 80 ms)마다 재전송, 같은 seq는 한 번만 실행</td></tr>
+      <tr><td>끝 2</td><td>CRC</td><td>CRC16-CCITT (0x1021, 초기값 FFFF), LEN부터 계산</td></tr>`;
+    this.att = ATT.init();
+    CHART.init();
+    this.reset();
+    const loop = now => {
+      requestAnimationFrame(loop);
+      const dtR = Math.min(0.05, (now - (this.lastNow || now)) / 1000); this.lastNow = now;
+      if (activeTab !== "gs") return;
+      let simDt = dtR * this.speed;
+      const steps = Math.ceil(simDt / 0.002);
+      for (let i = 0; i < steps; i++) this.physicsStep(simDt / steps);
+      this.ui(now);
+      ATT.render();
+    };
+    requestAnimationFrame(loop);
+    this.ready = true;
+  },
+  show() { this.init(); ATT.resize(); CHART.resize(); },
+  reset() {
+    SIM.reset();
+    this.cmdSeq = (Math.random() * 1000) | 0; this.queue = []; this.log = []; this.last = null; this.lastRx = null; this.rxTimes = []; this.lossWin = [];
+    this.data = {t: [], alt: [], truth: [], vz: [], az: [], ev: []};
+    this.maxAltRx = 0;
+    this.events = [];
+    this.fcAcc = 0;
+    $("#logbox").innerHTML = ""; $("#evlist").innerHTML = '<div class="dim">아직 이벤트가 없습니다</div>';
+    $("#queue").innerHTML = '<div class="dim">보낸 명령이 여기에 표시됩니다</div>';
+    $("#cAuto").checked = true; $("#cTimer").value = "16";
+    this.predict();
+    this.refreshArm();
+    ATT.reset && ATT.reset();
+  },
+  launch() {
+    if (SIM.ign !== null) return;
+    if (!this.last || this.last.state !== "ARMED") {
+      if (!this._warnLaunch || performance.now() - this._warnLaunch > 3000) {
+        this._warnLaunch = performance.now(); $("#simLaunch").textContent = "⚠ ARM 안 됨 — 그래도 점화?"; setTimeout(() => $("#simLaunch").textContent = "🚀 점화", 3000); return;
+      }
+    }
+    $("#simLaunch").textContent = "🚀 점화"; SIM.ignite();
+  },
+  physicsStep(dt) {
+    SIM.step(dt);
+    this.fcAcc += dt;
+    while (this.fcAcc >= 0.02) { this.fcAcc -= 0.02; FC.tick(SIM.fc, 0.02); }
+    RADIO.step();
+    const s = SIM;
+    for (let i = s.pending.length - 1; i >= 0; i--) {
+      const e = s.pending[i];
+      if (e.t <= s.t) { s.pending.splice(i, 1); if (e.to === "GS") this.receive(e); else FC.command(s.fc, e.bytes); }
+    }
+    for (const c of this.queue) if (c.status === "pending" && s.t - c.t0 > 3) { c.status = "timeout"; this.queueUI(); }
+  },
+  nextCommand(t) {
+    const c = this.queue.find(x => x.status === "pending");
+    if (!c) return null;
+    c.tries++; c.lastTx = t;
+    this.logLine(t, "tx", c.bytes, `${c.label} · seq ${c.seq} · ${c.tries}회째`);
+    this.queueUI();
+    return c.bytes;
+  },
+  send(type, args, label) {
+    this.cmdSeq = (this.cmdSeq + 1) & 0xFFFF;
+    const pl = [this.cmdSeq & 0xFF, this.cmdSeq >> 8, KEY & 0xFF, (KEY >> 8) & 0xFF, (KEY >> 16) & 0xFF, (KEY >>> 24) & 0xFF, ...args];
+    const bytes = frame(type, pl);
+    this.queue.push({seq: this.cmdSeq, type, label, bytes, status: "pending", tries: 0, t0: SIM.t});
+    if (this.queue.length > 12) this.queue.shift();
+    this.queueUI();
+  },
+  sendCfg() { this.send(T.CFG, [$("#cAuto").checked ? 1 : 0, +$("#cTimer").value], `설정 (자동 ${$("#cAuto").checked ? "켬" : "끔"}, 백업 ${$("#cTimer").value} s)`); },
+  queueUI() {
+    const st = c => c.status === "pending" ? `<span style="color:var(--warn)">전송 중 ${c.tries}회</span>` : c.status === "ok" ? `<span style="color:var(--good)">✓ ${esc(c.res)}</span>` : c.status === "nack" ? `<span style="color:var(--crit)">✕ ${esc(c.res)}</span>` : `<span style="color:var(--crit)">✕ 응답 없음</span>`;
+    $("#queue").innerHTML = this.queue.slice().reverse().map(c => `<div><span>${esc(c.label)} <span class="dim mono">#${c.seq}</span></span>${st(c)}</div>`).join("") || '<div class="dim">보낸 명령이 여기에 표시됩니다</div>';
+  },
+  receive(e) {
+    const f = parseFrame(e.bytes);
+    if (!f) return;
+    if (f.crcErr) { this.logLine(SIM.t, "bad", e.bytes, "CRC 오류 · 폐기"); this.lossWin.push([SIM.t, 0]); return; }
+    if (f.type !== T.TELEM) return;
+    const dv = new DataView(new Uint8Array(f.payload).buffer);
+    const d = {seq: dv.getUint16(0, true), state: STATES[dv.getUint8(2)] || "?", flags: dv.getUint8(3), alt: dv.getInt16(4, true) / 10, vz: dv.getInt16(6, true) / 100,
+      acc: [0, 1, 2].map(i => dv.getInt16(8 + 2 * i, true) / 1000), eu: [0, 1, 2].map(i => dv.getInt16(14 + 2 * i, true) / 100), vbat: dv.getUint16(20, true) / 1000,
+      temp: dv.getInt8(22), echo: dv.getUint16(23, true), res: dv.getUint8(25), rssi: e.rssi, snr: e.snr, t: SIM.t};
+    if (this.last && d.seq !== ((this.last.seq + 1) & 0xFFFF)) { const gap = (d.seq - this.last.seq - 1 + 65536) & 0xFFFF; for (let i = 0; i < Math.min(gap, 50); i++) this.lossWin.push([SIM.t, 0]); }
+    this.lossWin.push([SIM.t, 1]);
+    this.last = d; this.lastRx = SIM.t; this.rxTimes.push(SIM.t);
+    const c = this.queue.find(x => x.seq === d.echo && x.status === "pending");
+    if (c) { c.status = d.res === 0 ? "ok" : "nack"; c.res = RES_KO[d.res] || ("코드 " + d.res); this.queueUI(); }
+    if ($("#logTel").checked) this.logLine(SIM.t, "rx", e.bytes, `seq ${d.seq} · ${d.state} · ${d.alt.toFixed(1)} m · ${d.vz.toFixed(1)} m/s · ${d.rssi.toFixed(0)} dBm`);
+    const D = this.data;
+    D.t.push(SIM.t); D.alt.push(d.alt); D.truth.push(SIM.truthAlt); D.vz.push(d.vz); D.az.push(d.acc[2]);
+    if (D.t.length > 3000) for (const k of ["t", "alt", "truth", "vz", "az"]) D[k].shift();
+    ATT.target(d.eu);
+    this.dirtyUI = true;
+  },
+  logLine(t, cls, bytes, note) {
+    if ($("#logPause").checked) return;
+    const box = $("#logbox");
+    const div = document.createElement("div"); div.className = cls;
+    const arrow = cls === "tx" ? "TX→" : cls === "rx" ? "RX←" : cls === "ev" ? "FC " : "RX✕";
+    div.textContent = `${this.fmtT(t)} ${arrow} ${bytes ? hex(bytes) : ""}${note ? "  │ " + note : ""}`;
+    box.appendChild(div);
+    while (box.childNodes.length > 300) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
+  },
+  fmtT(t) { return t.toFixed(2).padStart(7, " ") + "s"; },
+  missionT() { const fc = SIM.fc; return SIM.ign === null ? null : SIM.t - SIM.ign; },
+  event(txt, kind) { this.addEvent(txt, kind, "지상"); this.data && this.data.ev.push({t: SIM.t, txt: kind}); },
+  fcEvent(txt, kind) { this.addEvent(txt, kind, "FC"); this.logLine(SIM.t, "ev", null, txt); this.data && this.data.ev.push({t: SIM.t, txt: kind}); },
+  fcNote(txt) { this.logLine(SIM.t, "ev", null, txt); },
+  truthEvent(txt) { this.addEvent(txt, "truth", "참값"); },
+  addEvent(txt, kind, who) {
+    this.events.push({t: SIM.t, txt, who});
+    const mt = SIM.ign === null ? null : SIM.t - SIM.ign;
+    $("#evlist").innerHTML = this.events.slice().reverse().map(e => { const m = SIM.ign === null || e.t < SIM.ign ? `${(e.t).toFixed(1)}s` : `T+${(e.t - SIM.ign).toFixed(1)}`; return `<div><span class="tt mono">${m}</span><span class="dim" style="min-width:30px">${e.who}</span><span>${esc(e.txt)}</span></div>`; }).join("");
+  },
+  predict() {
+    // quick ballistic estimate for the selected motor (no deployment)
+    const m = MOTORS[$("#sMotor").value || "H"]; let z = 0, v = 0, t = 0, mx = 0, tm = 0;
+    while (t < 60) { const dt = 0.01; const F = thrust(m, t); const mass = ROCKET.mDry + m.prop * (1 - clamp(t / (m.burn + 0.1), 0, 1)); const rho = 1.225 * Math.pow(1 - 2.25577e-5 * (50 + z), 4.2559);
+      const dr = 0.5 * rho * v * Math.abs(v) * ROCKET.cd * ROCKET.area; v += ((F - dr) / mass - G0) * dt; z += v * dt; t += dt; if (z > mx) { mx = z; tm = t; } if (z < 0 && t > 1) break; }
+    $("#predict").innerHTML = `예상(바람 없음): 최고 고도 약 <b>${mx.toFixed(0)} m</b>, 정점 T+<b>${tm.toFixed(1)} s</b> → 백업 타이머는 정점 + 3~4초(<b>${Math.ceil(tm + 3.5)} s</b>) 권장.<br>낙하산 Ø0.9 m 기준 하강 속도 약 5.9 m/s.`;
+    this.predictT = tm;
+  },
+  refreshArm() {
+    const b = $("#cArm"); b.classList.remove("confirm");
+    const st = this.last ? this.last.state : "SAFE";
+    b.disabled = !(st === "SAFE" || st === "ARMED");
+    b.classList.toggle("armed", st !== "SAFE");
+    b.textContent = st === "SAFE" ? "ARM (무장)" : st === "ARMED" ? "ARMED · 두 번 눌러 DISARM" : `${st} · 비행 중에는 해제 불가`;
+  },
+  ui(now) {
+    if (now - (this.lastUi || 0) < 50) return; this.lastUi = now;
+    const s = SIM, d = this.last;
+    const mt = this.missionT();
+    $("#gsClock").textContent = mt === null ? `T− --:--.-` : `T+${String(Math.floor(mt / 60)).padStart(2, "0")}:${(mt % 60).toFixed(1).padStart(4, "0")}`;
+    // link quality
+    this.rxTimes = this.rxTimes.filter(t => s.t - t < 3); this.lossWin = this.lossWin.filter(([t]) => s.t - t < 6);
+    const rate = this.rxTimes.length / Math.min(3, Math.max(0.2, s.t));
+    const loss = this.lossWin.length ? 100 * (1 - this.lossWin.reduce((a, b) => a + b[1], 0) / this.lossWin.length) : 0;
+    $("#gsRate").textContent = rate.toFixed(1); $("#gsLoss").textContent = loss.toFixed(0); $("#gsDist").textContent = (RADIO.dist || 100).toFixed(0);
+    const age = this.lastRx === null ? 99 : s.t - this.lastRx;
+    const q = age > 2 ? 0 : clamp(Math.round(((d ? d.snr : -20) + 5) / 8), 1, 5);
+    $$("#gsBars i").forEach((b, i) => b.classList.toggle("on", i < q));
+    $("#gsLinkTxt").innerHTML = age > 2 ? `<b style="color:var(--crit)">⚠ 신호 끊김</b> ${age < 90 ? age.toFixed(0) + "초 전 마지막 수신" : ""}` : `RSSI <b class="mono">${d.rssi.toFixed(0)}</b> dBm · SNR <b class="mono">${d.snr.toFixed(0)}</b> dB`;
+    if (!d) { this.guideUI(); return; }
+    const st = $("#gsState");
+    const col = {SAFE: "var(--good)", ARMED: "var(--crit)", BOOST: "var(--serious)", COAST: "var(--warn)", DESCENT: "var(--accent-t)", LANDED: "var(--good)"}[d.state];
+    st.textContent = STATE_KO[d.state] || d.state; st.style.color = col; st.style.borderColor = col;
+    $("#tAlt").innerHTML = `${d.alt.toFixed(1)}<small>m</small>`;
+    this.maxAltRx = Math.max(this.maxAltRx || 0, (d.flags & 1) ? d.alt : 0);
+    $("#tAltS").innerHTML = (d.flags & 1) ? `최고 ${this.maxAltRx.toFixed(1)} m` : `<span style="color:var(--warn)">⚠ 기압 영점 전 (해면 기준값)</span>`;
+    $("#tVz").innerHTML = `${d.vz >= 0 ? "+" : ""}${d.vz.toFixed(1)}<small>m/s</small>`;
+    const am = Math.hypot(...d.acc);
+    $("#tAz").innerHTML = `${d.acc[2].toFixed(2)}<small>g</small>`;
+    $("#tAzS").innerHTML = `|a| ${am.toFixed(2)} g · x ${d.acc[0].toFixed(2)} · y ${d.acc[1].toFixed(2)}`;
+    const dep = !!(d.flags & 16), sp = !!(d.flags & 8);
+    $("#tChute").innerHTML = dep ? `<span style="color:var(--good)">사출됨</span>` : (d.state === "SAFE" ? "잠금" : `<span style="color:var(--crit)">대기</span>`);
+    $("#tChuteS").textContent = `서보 ${dep ? 90 : 0}° · 서보 전원 ${sp ? "켜짐" : "꺼짐"}${dep && s.fc.method ? " · " + s.fc.method : ""}`;
+    const tag = (el, ok, busy, txt) => { el.className = "st" + (busy ? " busy" : ok ? " ok" : ""); el.textContent = busy ? "보정 중…" : ok ? "완료" : txt; };
+    tag($("#stBaro"), d.flags & 1, false, "미보정"); tag($("#stAcc"), d.flags & 2, d.flags & 128, "미보정"); tag($("#stAtt"), d.flags & 4, false, "미보정");
+    $("#xBaro").textContent = (d.flags & 1) ? `기준 기압 ${(s.fc.pref / 100).toFixed(2)} hPa` : `지금 표시 ${d.alt.toFixed(1)} m → 0 m로`;
+    $("#xAcc").textContent = (d.flags & 2) ? `오프셋 저장됨 · 정지 시 Z ${d.acc[2].toFixed(3)} g` : `정지 시 x ${d.acc[0].toFixed(2)} y ${d.acc[1].toFixed(2)} g (0이어야 함)`;
+    $("#xAtt").textContent = (d.flags & 4) ? `기준 저장됨` : `지금 요 ${d.eu[2].toFixed(0)}° · 롤 ${d.eu[0].toFixed(1)}°`;
+    const armed = d.state !== "SAFE";
+    $("#cFire").disabled = !armed || d.state === "BOOST" || dep;
+    $("#cFire").title = !armed ? "ARM 후 사용 가능" : d.state === "BOOST" ? "추진 중에는 사출 금지" : dep ? "이미 사출됨" : "1초간 누르면 사출 명령 전송";
+    if (!$("#cArm").classList.contains("confirm")) this.refreshArm();
+    // attitude readouts
+    const tilt = this.tiltOf(d.eu);
+    $("#attKv").innerHTML = `<dt>기울기(수직 기준)</dt><dd class="mono">${tilt.toFixed(1)}°</dd><dt>롤 / 피치</dt><dd class="mono">${d.eu[0].toFixed(1)}° / ${d.eu[1].toFixed(1)}°</dd><dt>요(로켓 회전)</dt><dd class="mono">${d.eu[2].toFixed(0)}°</dd><dt>배터리 / 온도</dt><dd class="mono">${d.vbat.toFixed(2)} V / ${d.temp} °C</dd>`;
+    $("#attOv").innerHTML = `WT901 자세 (텔레메트리 ${(d.flags & 4) ? "영점 후" : "영점 전"})`;
+    if (this.dirtyUI) { this.dirtyUI = false; CHART.draw(); }
+    this.guideUI();
+  },
+  tiltOf(eu) { const q = Q.fromEuler(eu[0] * Math.PI / 180, eu[1] * Math.PI / 180, eu[2] * Math.PI / 180); const z = Q.rot(q, [0, 0, 1]); return Math.acos(clamp(z[2], -1, 1)) * 180 / Math.PI; },
+  guideUI() {
+    const d = this.last, f = d ? d.flags : 0, st = d ? d.state : "SAFE";
+    const steps = [["기압 영점", f & 1], ["가속도 보정", f & 2], ["자세 영점", f & 4], ["ARM", st !== "SAFE"], ["점화", SIM.ign !== null], ["사출 확인", f & 16], ["착지·회수", st === "LANDED"]];
+    let now = steps.findIndex(s => !s[1]);
+    $("#guide").innerHTML = steps.map((s, i) => `<span class="${s[1] ? "done" : i === now ? "now" : ""}">${s[1] ? "✓" : i + 1} ${s[0]}</span>`).join("") + `<span class="dim" style="border:0;background:transparent">순서대로 지상국에서 무선 명령을 보내 보세요</span>`;
+  },
+};
+
+/* ---------- charts (canvas, one axis each, crosshair synced) ---------- */
+const CHART = {
+  ids: ["chAlt", "chVz", "chAz"], cv: {}, hx: null,
+  init() {
+    for (const id of this.ids) {
+      const c = $("#" + id); this.cv[id] = c;
+      c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(); this.hx = (e.clientX - r.left) / r.width; this.draw(); this.tip(e, c); });
+      c.addEventListener("pointerleave", () => { this.hx = null; $("#chTip").style.display = "none"; this.draw(); });
+    }
+    window.addEventListener("resize", () => this.resize());
+  },
+  resize() { for (const c of Object.values(this.cv)) { const r = c.getBoundingClientRect(); const k = Math.min(2, devicePixelRatio || 1); c.width = Math.max(10, r.width * k); c.height = Math.max(10, r.height * k); } this.draw(); },
+  nice(lo, hi, n = 4) { const span = Math.max(1e-6, hi - lo), step0 = span / n, p = Math.pow(10, Math.floor(Math.log10(step0))), f = step0 / p; const st = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; return {lo: Math.floor(lo / st) * st, hi: Math.ceil(hi / st) * st, st}; },
+  range() { const D = GS.data, t1 = Math.max(SIM.t, 20); return [Math.max(0, t1 - 110), t1 + 1]; },
+  draw() {
+    const D = GS.data; if (!D) return;
+    const [x0, x1] = this.range();
+    const series = {chAlt: [["alt", css("--series1"), "측정 고도"], ["truth", css("--text3"), "실제 고도 (시뮬레이션 참값)", true]], chVz: [["vz", css("--series1"), "수직 속도"]], chAz: [["az", css("--series1"), "Z 가속도"]]};
+    for (const id of this.ids) {
+      const c = this.cv[id], x = c.getContext("2d"), W = c.width, H = c.height, k = W / c.getBoundingClientRect().width || 1;
+      x.clearRect(0, 0, W, H);
+      const L = 44 * k, R = 10 * k, Tp = 22 * k, B = 18 * k;
+      const ks = series[id];
+      let lo = Infinity, hi = -Infinity;
+      for (const [key] of ks) for (let i = 0; i < D.t.length; i++) if (D.t[i] >= x0) { lo = Math.min(lo, D[key][i]); hi = Math.max(hi, D[key][i]); }
+      if (!isFinite(lo)) { lo = id === "chAz" ? 0 : -1; hi = id === "chAz" ? 2 : 10; }
+      if (id === "chAz") { lo = Math.min(lo, -1); hi = Math.max(hi, 2); }
+      if (id === "chVz") { lo = Math.min(lo, -5); hi = Math.max(hi, 5); }
+      if (id === "chAlt") { lo = Math.min(lo, 0); hi = Math.max(hi, 10); }
+      if (lo < 0 && -lo < 0.04 * (hi - lo)) lo = 0;
+      const ny = this.nice(lo, hi);
+      const X = t => L + (t - x0) / (x1 - x0) * (W - L - R), Y = v => Tp + (1 - (v - ny.lo) / (ny.hi - ny.lo)) * (H - Tp - B);
+      x.font = `${11 * k}px -apple-system, "Malgun Gothic", sans-serif`; x.fillStyle = css("--text3"); x.strokeStyle = css("--grid"); x.lineWidth = 1 * k;
+      x.textAlign = "right"; x.textBaseline = "middle";
+      for (let v = ny.lo; v <= ny.hi + 1e-9; v += ny.st) { const y = Y(v); x.beginPath(); x.moveTo(L, y); x.lineTo(W - R, y); x.stroke(); x.fillText((Math.abs(v) < 1e-9 ? 0 : +v.toFixed(2)).toString(), L - 6 * k, y); }
+      if (ny.lo < 0 && ny.hi > 0) { x.strokeStyle = css("--line2"); x.beginPath(); x.moveTo(L, Y(0)); x.lineTo(W - R, Y(0)); x.stroke(); }
+      const nx = this.nice(x0, x1, 6); x.textAlign = "center"; x.textBaseline = "top";
+      for (let t = nx.lo; t <= x1; t += nx.st) { if (t < x0) continue; const px = X(t); x.fillText(SIM.ign === null ? `${t.toFixed(0)}s` : `T${t - SIM.ign >= 0 ? "+" : "−"}${Math.abs(t - SIM.ign).toFixed(0)}`, px, H - B + 3 * k); }
+      // event markers
+      x.setLineDash([3 * k, 3 * k]); x.strokeStyle = css("--text3"); x.textAlign = "left"; x.textBaseline = "top";
+      const evName = {ign: "점화", launch: "발사", burnout: "연소 끝", deploy: "사출", land: "착지", arm: "ARM"};
+      let lastLx = -1e9, row = 0;
+      for (const e of D.ev) { if (e.t < x0 || !evName[e.txt]) continue; const px = X(e.t); x.beginPath(); x.moveTo(px, Tp); x.lineTo(px, H - B); x.stroke();
+        if (id === "chAlt") { row = px - lastLx < 48 * k ? row + 1 : 0; if (row > 2) row = 0; lastLx = px; x.fillStyle = css("--text2"); x.fillText(evName[e.txt], px + 3 * k, Tp - 16 * k + row * 13 * k); } }
+      x.setLineDash([]);
+      for (const [key, col, name, dash] of ks) {
+        x.strokeStyle = col; x.lineWidth = (dash ? 1.5 : 2) * k; if (dash) x.setLineDash([5 * k, 4 * k]);
+        x.beginPath(); let st = false;
+        for (let i = 0; i < D.t.length; i++) { if (D.t[i] < x0) continue; const px = X(D.t[i]), py = Y(D[key][i]); if (!st) { x.moveTo(px, py); st = true; } else x.lineTo(px, py); }
+        x.stroke(); x.setLineDash([]);
+      }
+      if (id === "chAlt") { // legend (two series)
+        x.textAlign = "right"; x.textBaseline = "middle"; x.font = `${11 * k}px -apple-system, "Malgun Gothic", sans-serif`;
+        let lx = W - R - 4 * k; const ly = 10 * k;
+        for (const [key, col, name, dash] of ks.slice().reverse()) { x.fillStyle = css("--text2"); x.fillText(name, lx, ly); const tw = x.measureText(name).width; x.strokeStyle = col; x.lineWidth = 2 * k; if (dash) x.setLineDash([4 * k, 3 * k]); x.beginPath(); x.moveTo(lx - tw - 22 * k, ly); x.lineTo(lx - tw - 6 * k, ly); x.stroke(); x.setLineDash([]); lx -= tw + 34 * k; }
+      }
+      if (this.hx !== null) { const hxp = this.hx * W; if (hxp >= L && hxp <= W - R) { x.strokeStyle = css("--text2"); x.lineWidth = 1 * k; x.beginPath(); x.moveTo(hxp, Tp); x.lineTo(hxp, H - B); x.stroke(); } }
+    }
+  },
+  tip(e, c) {
+    const D = GS.data; if (!D || !D.t.length) return;
+    const [x0, x1] = this.range(); const r = c.getBoundingClientRect(); const k = c.width / r.width; const L = 44, R = 10;
+    const t = x0 + ((e.clientX - r.left) - L) / (r.width - L - R) * (x1 - x0);
+    let bi = 0, bd = 1e9; for (let i = 0; i < D.t.length; i++) { const dd = Math.abs(D.t[i] - t); if (dd < bd) { bd = dd; bi = i; } }
+    if (bd > 2) { $("#chTip").style.display = "none"; return; }
+    const tip = $("#chTip"), host = c.closest(".charts").getBoundingClientRect();
+    const tt = SIM.ign === null ? `${D.t[bi].toFixed(1)} s` : `T${D.t[bi] >= SIM.ign ? "+" : "−"}${Math.abs(D.t[bi] - SIM.ign).toFixed(1)} s`;
+    tip.innerHTML = `<b>${tt}</b><br>측정 고도 ${D.alt[bi].toFixed(1)} m <span class="dim">(참값 ${D.truth[bi].toFixed(1)})</span><br>수직 속도 ${D.vz[bi].toFixed(1)} m/s<br>Z 가속도 ${D.az[bi].toFixed(2)} g`;
+    tip.style.display = "block"; tip.style.left = Math.min(host.width - 200, e.clientX - host.left + 14) + "px"; tip.style.top = (e.clientY - host.top + 10) + "px";
+  },
+};
+
+/* ---------- 3-D attitude view ---------- */
+const ATT = {
+  init() {
+    if (!window.THREE) return this;
+    const cv = $("#attCanvas");
+    this.R = new THREE.WebGLRenderer({canvas: cv, antialias: true}); this.R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+    this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(38, 1, 0.1, 500);
+    this.cam.position.set(16, 9, 21);
+    this.ctl = new THREE.OrbitControls(this.cam, cv); this.ctl.target.set(0, 2.2, 0); this.ctl.enablePan = false; this.ctl.minDistance = 10; this.ctl.maxDistance = 60; this.ctl.update();
+    this.theme();
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.85));
+    const dl = new THREE.DirectionalLight(0xffffff, 0.8); dl.position.set(6, 10, 8); this.scene.add(dl);
+    const grid = new THREE.GridHelper(30, 30, 0x5577aa, 0x2a3550); grid.position.y = -6.5; this.scene.add(grid);
+    this.grid = grid;
+    const vert = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -6.5, 0), new THREE.Vector3(0, 9, 0)]), new THREE.LineDashedMaterial({color: 0x8fb0ff, dashSize: 0.3, gapSize: 0.25}));
+    vert.computeLineDistances(); this.scene.add(vert);
+    const mk = (txt, x, z) => { const c = document.createElement("canvas"); c.width = 128; c.height = 64; const g = c.getContext("2d"); g.fillStyle = "#8fb0ff"; g.font = "bold 40px sans-serif"; g.textAlign = "center"; g.fillText(txt, 64, 46); const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(c), transparent: true})); sp.position.set(x, -6.2, z); sp.scale.set(1.6, 0.8, 1); this.scene.add(sp); };
+    mk("북 N", 0, -13); mk("동 E", 13, 0); mk("남", 0, 13); mk("서", -13, 0);
+    // rocket model (units: 1 = 10 cm). body +Y = rocket axis
+    const R = this.rocket = new THREE.Group(); this.scene.add(R);
+    const white = new THREE.MeshStandardMaterial({color: 0xf2f4f7, roughness: 0.5}), red = new THREE.MeshStandardMaterial({color: 0xd9483b, roughness: 0.45}), blue = new THREE.MeshStandardMaterial({color: 0x3f6fd8, roughness: 0.45});
+    const dark = new THREE.MeshStandardMaterial({color: 0x2a2f38, roughness: 0.6});
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 10, 40), white); body.position.y = -1; R.add(body);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.535, 0.535, 0.6, 40), blue); band.position.y = 3.1; R.add(band);
+    const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24; const y = t * 3.2; const r = 0.52 * Math.sqrt(Math.max(0, 1 - Math.pow(t, 1.6))); pts.push(new THREE.Vector2(r, y)); }
+    this.nose = new THREE.Group();
+    this.nose.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 40, 0, Math.PI), red));
+    this.nose.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 40, Math.PI, Math.PI), blue));
+    this.nose.position.y = 4; R.add(this.nose);
+    const finShape = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(1.6, -0.6), new THREE.Vector2(1.6, -1.7), new THREE.Vector2(0, -2.6)]);
+    for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.ExtrudeGeometry(finShape, {depth: 0.06, bevelEnabled: false}), i % 2 ? red : blue); f.position.y = -3.4; f.rotation.y = i * Math.PI / 2; f.position.x = 0.5 * Math.cos(-i * Math.PI / 2); f.position.z = 0.5 * Math.sin(-i * Math.PI / 2); const holder = new THREE.Group(); holder.rotation.y = i * Math.PI / 2; const ff = new THREE.Mesh(new THREE.ExtrudeGeometry(finShape, {depth: 0.06, bevelEnabled: false}), i % 2 ? red : blue); ff.position.set(0.5, -3.4, -0.03); holder.add(ff); R.add(holder); }
+    const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.4, 20), dark); nozzle.position.y = -6.2; R.add(nozzle);
+    this.flame = new THREE.Mesh(new THREE.ConeGeometry(0.3, 2.2, 20, 1, true), new THREE.MeshBasicMaterial({color: 0xffa13d, transparent: true, opacity: 0.8})); this.flame.rotation.x = Math.PI; this.flame.position.y = -7.5; R.add(this.flame);
+    const ax = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 7.4, 0), 1.6, 0xffd84a, 0.5, 0.3); R.add(ax);
+    // parachute + cord (shown after deployment)
+    this.chute = new THREE.Group(); this.scene.add(this.chute); this.chute.visible = false;
+    const gc = document.createElement("canvas"); gc.width = 512; gc.height = 64; const gg = gc.getContext("2d"); for (let i = 0; i < 8; i++) { gg.fillStyle = i % 2 ? "#ff7a1a" : "#f4f4f4"; gg.fillRect(i * 64, 0, 64, 64); }
+    const canopy = new THREE.Mesh(new THREE.SphereGeometry(2.4, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2.3), new THREE.MeshStandardMaterial({map: new THREE.CanvasTexture(gc), side: THREE.DoubleSide, roughness: 0.8}));
+    canopy.scale.y = 0.6; this.canopy = canopy; this.chute.add(canopy);
+    const lines = []; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; lines.push(new THREE.Vector3(2.4 * Math.sin(Math.PI / 2.3) * Math.cos(a), 0.6 * 2.4 * Math.cos(Math.PI / 2.3), 2.4 * Math.sin(Math.PI / 2.3) * Math.sin(a)), new THREE.Vector3(0, -3.2, 0)); }
+    this.shrouds = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(lines), new THREE.LineBasicMaterial({color: 0xcfd6e4})); this.chute.add(this.shrouds);
+    this.cord = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({color: 0xffd84a})); this.scene.add(this.cord);
+    this.qCur = new THREE.Quaternion(); this.qTgt = new THREE.Quaternion();
+    window.addEventListener("resize", () => this.resize());
+    this.resize();
+    return this;
+  },
+  reset() { if (!this.rocket) return; this.qCur.set(0, 0, 0, 1); this.qTgt.set(0, 0, 0, 1); this.chute.visible = false; this.nose.position.set(0, 4, 0); },
+  theme() { if (!this.scene) return; const light = getComputedStyle(document.documentElement).colorScheme === "light"; this.scene.background = new THREE.Color(light ? 0xeef2f8 : 0x0e1521); if (this.grid) { this.grid.material.color && 0; } },
+  resize() { if (!this.R) return; const c = $("#attCanvas"); const w = c.clientWidth, h = c.clientHeight; if (!w || !h) return; this.R.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); },
+  target(eu) {
+    if (!this.rocket) return;
+    // WT901 Euler (ZYX) in the sensor frame: X east-ish, Y north-ish, Z = rocket axis. three: Y up -> map sensor (x, y, z) to three (x, z, -y)
+    const q = Q.fromEuler(eu[0] * Math.PI / 180, eu[1] * Math.PI / 180, eu[2] * Math.PI / 180);
+    const qs = new THREE.Quaternion(q[1], q[3], -q[2], q[0]);
+    this.qTgt.copy(qs);
+  },
+  render() {
+    if (!this.R) return;
+    this.qCur.slerp(this.qTgt, 0.18);
+    this.rocket.quaternion.copy(this.qCur);
+    const s = SIM, fc = s.fc;
+    const burning = s.ign !== null && s.t - s.ign < s.motor.burn + 0.1 && !s.landed;
+    this.flame.visible = burning; if (burning) this.flame.scale.setScalar(0.8 + 0.4 * rnd());
+    const dep = fc && fc.deployed;
+    const k = s.noseOff || 0;
+    this.nose.position.set(0, 4 + 2.4 * k, 0);
+    if (dep) {
+      this.chute.visible = true;
+      const top = new THREE.Vector3(0, 4 + 2.4 * k, 0).applyQuaternion(this.qCur);
+      const ch = clamp(s.chute, 0.05, 1);
+      this.chute.position.set(top.x * 0.4, top.y + 3.4 + 1.0 * ch, top.z * 0.4);
+      this.canopy.scale.set(0.3 + 0.7 * ch, 0.6 * (0.3 + 0.7 * ch), 0.3 + 0.7 * ch);
+      const p = this.cord.geometry.attributes.position; const bt = new THREE.Vector3(0, 4, 0).applyQuaternion(this.qCur);
+      p.setXYZ(0, bt.x, bt.y, bt.z); p.setXYZ(1, this.chute.position.x, this.chute.position.y - 3.2, this.chute.position.z); p.needsUpdate = true; this.cord.geometry.computeBoundingSphere(); this.cord.visible = true;
+    } else { this.chute.visible = false; this.cord.visible = false; }
+    this.ctl.update();
+    this.R.render(this.scene, this.cam);
+  },
+};
+
+/* ===================================================================== boot */
+(async function boot() {
+  try {
+    await loadAll();
+  } catch (e) {
+    $("#loading").innerHTML = `설계 데이터를 불러오지 못했습니다 (${esc(e.message)}). 페이지를 새로 고쳐 보세요.`;
+    return;
+  }
+  $("#loading").remove();
+  SCH.init(); buildBOM();
+  const h = (location.hash || "#sch").slice(1);
+  showTab(["sch", "pcb", "gs"].includes(h) ? h : "sch");
+  if (!window.THREE) { $("#pcbView").insertAdjacentHTML("beforeend", '<div class="ld" style="position:absolute;inset:0">3D 라이브러리를 불러오지 못했습니다.</div>'); }
+  new MutationObserver(() => { PCB.themeUpdate(); PCB.ready && PCB.colorize(); ATT.theme && ATT.theme(); CHART.draw(); }).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme", "class"]});
+  window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { PCB.themeUpdate(); PCB.ready && PCB.colorize(); ATT.theme && ATT.theme(); CHART.draw(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<title>GoRocket · 노즈콘 분리 메커니즘 3안</title>
+<meta name="description" content="교육용로켓 2팀 제어과 — 서보 구동 노즈콘 분리 메커니즘 세 가지 설계안과 3D 결합 구조">
+<style>
+:root{--bg:#0e1116;--panel:#161b22;--line:#2a313c;--text:#e6e8eb;--mute:#9aa4b2;--blue:#3f6fd8;--red:#d9483b;--amber:#f2b134;--a:#4c8dff;--b:#ff8a3d;--c:#3fb37f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+a{color:#8fb4ff}
+header{padding:28px 24px 8px;max-width:1240px;margin:0 auto}
+header .kicker{color:var(--mute);font-size:13px;letter-spacing:.08em;text-transform:uppercase;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.homelink{color:var(--text);text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:4px 10px;letter-spacing:0;text-transform:none;font-weight:600}
+.homelink:hover{border-color:var(--blue)}
+.xlink{color:#8fb4ff;text-decoration:none;letter-spacing:0;text-transform:none;font-weight:600}
+header h1{margin:6px 0 6px;font-size:clamp(26px,4vw,40px);line-height:1.2}
+header p{margin:0;color:var(--mute);max-width:760px}
+main{max-width:1240px;margin:0 auto;padding:0 24px 60px}
+.viewer{position:relative;margin-top:20px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1d2430,#0e1116 70%)}
+#c3d{display:block;width:100%;height:min(72vh,680px)}
+.hud{position:absolute;left:14px;top:14px;right:14px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.hud>*{pointer-events:auto}
+.seg{display:flex;background:rgba(22,27,34,.9);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--text);padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
+.seg button.on{background:#2b3442}
+.seg button:not(:last-child){border-right:1px solid var(--line)}
+.bar{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:12px;align-items:center;background:rgba(22,27,34,.92);border:1px solid var(--line);border-radius:12px;padding:10px 14px;flex-wrap:wrap}
+.bar button.play{background:var(--red);border:0;color:#fff;border-radius:8px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer;min-width:96px}
+.bar input[type=range]{flex:1;min-width:140px;accent-color:var(--red)}
+.bar label{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;cursor:pointer}
+.readout{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mute);min-width:150px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+h2{margin:56px 0 14px;font-size:24px}
+h3{margin:0 0 8px;font-size:18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+.card .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:8px;color:#0e1116}
+.card ul{margin:8px 0 0;padding-left:18px;color:#cfd5dd}
+.card li{margin:3px 0}
+.pro{color:#8fe0b5}.con{color:#ffb4a6}
+.card button.focus{margin-top:12px;background:#232b36;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;background:#121821}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.calc{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 12px;color:var(--mute);font-size:14px}
+.calc input{accent-color:var(--amber);width:220px}
+.note{color:var(--mute);font-size:14px}
+.files{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.files a{display:flex;justify-content:space-between;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--text);font-size:14px}
+.files a span{color:var(--mute)}
+.warn{border-left:3px solid var(--amber);padding:10px 14px;background:#1b1a14;border-radius:8px;color:#e9dfc0;font-size:14px}
+footer{max-width:1240px;margin:0 auto;padding:24px;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+</style>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/addons/"}}</script>
+</head>
+<body>
+<header>
+  <div class="kicker"><a class="homelink" href="./">← 처음 화면</a> GoRocket · 교육용로켓 2팀 제어과 · <a class="xlink" href="avionics/">에비오닉스 rev.1 →</a></div>
+  <h1>노즈콘 분리 메커니즘 — 세 가지 설계안</h1>
+  <p>동체 외경 104 mm 로켓의 타원형 노즈콘을 반으로 나눠, 블루 쉘은 고정하고 레드 도어를 서보로 풀어 낙하산을 꺼냅니다. 에비오닉스는 벌크헤드 아래 동체에 두고, 서보 선만 벌크헤드를 통과합니다.</p>
+</header>
+<main>
+  <section class="viewer">
+    <canvas id="c3d"></canvas>
+    <div class="loading" id="loading">3D 모델 불러오는 중…</div>
+    <div class="hud">
+      <div class="seg" id="segConcept">
+        <button data-k="all" class="on">전체</button><button data-k="a">A안</button><button data-k="b">B안</button><button data-k="c">C안</button>
+      </div>
+      <div class="seg" id="segView">
+        <button data-v="iso" class="on">입체</button><button data-v="inside">내부</button><button data-v="side">측면</button>
+      </div>
+    </div>
+    <div class="bar">
+      <button class="play" id="play">▶ 열기</button>
+      <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="동작 진행">
+      <span class="readout" id="readout">도어 0°</span>
+      <label><input type="checkbox" id="ghost"> 쉘 반투명</label>
+      <label><input type="checkbox" id="chute" checked> 낙하산</label>
+    </div>
+  </section>
+  <div class="legend">
+    <span><i style="background:var(--blue)"></i>고정 쉘</span><span><i style="background:var(--red)"></i>도어 쉘</span>
+    <span><i style="background:#6f7782"></i>서보 마운트</span><span><i style="background:#f1efe9"></i>래치·링크</span>
+    <span><i style="background:var(--amber)"></i>패킹된 낙하산(참고)</span><span><i style="background:#8c939c"></i>베이스 벌크헤드</span>
+  </div>
+
+  <h2>공통 구조</h2>
+  <div class="grid">
+    <div class="card"><h3>베이스 벌크헤드</h3><ul>
+      <li>동체 튜브(내경 100 mm)에 들어가는 40 mm 쇼더, 반경 방향 M3 나사 3개로 고정</li>
+      <li>도어 힌지 너클: 축이 도어 하단 높이·튜브 바깥에 있어 도어가 열릴 때 블루 쉘이나 벌크헤드를 긁지 않음</li>
+      <li>M5 아이볼트로 쇼크코드 연결, Ø7 서보 케이블 구멍</li></ul></div>
+    <div class="card"><h3>노즈콘 쉘</h3><ul>
+      <li>타원형 프로파일, 길이 286 mm(가정), 벽 2 mm, PLA 출력</li>
+      <li>블루 쉘: 열삽입 인서트 3개로 벌크헤드에 고정</li>
+      <li>레드 도어: 이음매 틈 0.4 mm, 안쪽 고리에 낙하산 백 끈을 걸어 도어가 열리며 낙하산을 끌어냄</li></ul></div>
+    <div class="card"><h3>전장 연결</h3><ul>
+      <li>에비오닉스는 벌크헤드 아래 동체 안에 수납</li>
+      <li>서보 신호·전원선만 벌크헤드 케이블 구멍으로 노즈콘에 연결</li>
+      <li>서보 마운트는 별도 출력 부품(교체·조정 쉬움)</li></ul></div>
+  </div>
+
+  <h2>세 가지 안</h2>
+  <div class="grid">
+    <div class="card"><span class="tag" style="background:var(--a)">A안 · MG90S</span><h3>회전 훅 래치</h3>
+      <p class="note">도어에서 넘어온 탭을 서보 혼의 1/4원 훅이 막습니다. 훅의 걸림면이 서보 축을 중심으로 한 원호라 도어가 미는 힘은 축을 지나가고, 뒤쪽 백스톱이 받습니다. 서보가 100° 돌면 탭이 빠지고 킥 스프링이 도어를 밀어냅니다.</p>
+      <ul><li class="pro">가장 가볍고 부품이 적음</li><li class="pro">서보는 마찰만 이기면 됨</li><li class="con">도어가 끝까지 열릴 때의 충격에 래치 암이 약한 편</li></ul>
+      <button class="focus" data-k="a">3D로 보기</button></div>
+    <div class="card"><span class="tag" style="background:var(--b)">B안 · MG90S</span><h3>핀 뽑기</h3>
+      <p class="note">Ø3 강철 핀이 블루 쪽 러그 두 개와 도어 탭을 관통해 전단으로 잡습니다. 서보 혼의 슬롯이 핀의 꺾인 다리를 끌어 15 mm 뽑으면 킥 스프링이 도어를 엽니다.</p>
+      <ul><li class="pro">전원이 꺼져도 잠김 유지</li><li class="pro">하중을 강철 핀이 받음</li><li class="con">하중이 걸린 채 뽑으면 마찰이 커서 서보 여유가 가장 작음</li></ul>
+      <button class="focus" data-k="b">3D로 보기</button></div>
+    <div class="card"><span class="tag" style="background:var(--c)">C안 · MG996R</span><h3>오버센터 링크 직접 구동</h3>
+      <p class="note">벌크헤드에 고정한 MG996R이 크랭크와 링크로 도어를 직접 엽니다. 닫힌 상태에서 크랭크가 사점을 3° 넘어 스토퍼에 걸리므로 도어 하중이 서보를 돌리지 못합니다. 약 95°까지 열고 다시 닫을 수 있습니다.</p>
+      <ul><li class="pro">지상 시험 때 반복 개폐 가능</li><li class="pro">스프링 없이 확실히 엶</li><li class="con">가장 무겁고, 링크 하중이 커서 PETG·나일론 권장</li></ul>
+      <button class="focus" data-k="c">3D로 보기</button></div>
+  </div>
+
+  <h2>비교</h2>
+  <div class="calc"><span>도어를 여는 모멘트(부스트 중 비관 추정)</span>
+    <input type="range" id="mom" min="0" max="6000" step="50" value="3200"><b id="momv">3.2 N·m</b></div>
+  <table>
+    <thead><tr><th></th><th>A안 회전 훅</th><th>B안 핀 뽑기</th><th>C안 링크 구동</th></tr></thead>
+    <tbody>
+      <tr><td>서보</td><td>MG90S (약 1.8 kg·cm)</td><td>MG90S (약 1.8 kg·cm)</td><td>MG996R (약 9.4 kg·cm)</td></tr>
+      <tr><td>래치·링크 하중</td><td class="num" id="fa"></td><td class="num" id="fb"></td><td class="num" id="fc"></td></tr>
+      <tr><td>서보 토크 여유</td><td class="num" id="ma"></td><td class="num" id="mb"></td><td class="num" id="mc"></td></tr>
+      <tr><td>기구 무게(서보 포함)</td><td class="num">약 24 g</td><td class="num">약 23 g</td><td class="num">약 61 g</td></tr>
+      <tr><td>여는 방식</td><td>킥 스프링</td><td>킥 스프링</td><td>서보가 직접(약 95°)</td></tr>
+      <tr><td>전원 차단 시</td><td>서보 기어 마찰로 유지</td><td>핀이 잠김 유지</td><td>오버센터로 잠김 유지</td></tr>
+      <tr><td>다시 닫기</td><td>손으로</td><td>손으로</td><td>서보로 가능</td></tr>
+    </tbody>
+  </table>
+  <p class="note">손계산 추정치입니다. 마찰계수 0.3 가정. 하중 = 모멘트 ÷ 힌지에서 걸림점까지 거리(A 170 mm, B 174 mm, C는 링크의 모멘트 팔 22.8 mm). 서보 필요 토크는 A: 마찰×9 mm, B: 마찰×15 mm, C: 링크 하중×크랭크 18 mm×sin3°. 3.2 N·m는 외경 80 mm 기준 추정 1.46 N·m를 크기 비례로 환산한 값이며, 정점에서는 공력 하중이 거의 0입니다.</p>
+
+  <h2>지상 사출 시험(시뮬레이션)</h2>
+  <p class="note">로켓을 눕혀 도어가 아래를 보게 두고 서보 신호를 주면, 세 안 모두 도어가 완전히 열리고 낙하산이 쇼크코드에 매달려 빠졌습니다. C안은 다시 닫히는 것까지 확인했습니다. 킥 스프링 효과는 넣지 않았고 도어는 중력으로 열렸습니다. 도어가 끝까지 열려 멈출 때의 충격에서 A안 래치 암은 파단 추정치의 약 46%, B안 탭은 약 16%까지 올라갔습니다.</p>
+
+  <h2>출력 파일 (STL)</h2>
+  <div class="files" id="files"></div>
+  <p class="warn" style="margin-top:14px">아직 만들어 본 적 없는 개념 설계입니다. 하중·여유는 추정치이므로, 비행 전에 지상 사출 시험과 함께 경험 있는 지도교수나 로켓 담당자에게 설계를 검토받으세요. 노즈콘 길이 286 mm와 벽 두께 2 mm는 가정값입니다.</p>
+</main>
+<footer>교육용로켓 2팀 제어과 · 3D Builds에서 설계 · 단위 mm</footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+const CTAB = [0, 0.04, 0.08, 0.11, 0.15, 0.19, 0.23, 0.27, 0.3, 0.34, 0.38, 0.42, 0.46, 0.49, 0.61, 0.73, 0.86, 0.99, 1.16, 1.32, 1.49, 1.68, 1.88, 2.09, 2.31, 2.53, 2.78, 3.03, 3.29, 3.56, 3.85, 4.14, 4.44, 4.76, 5.08, 5.42, 5.76, 6.12, 6.48, 6.85, 7.24, 7.63, 8.03, 8.44, 8.86, 9.29, 9.73, 10.18, 10.63, 11.09, 11.56, 12.04, 12.53, 13.03, 13.53, 14.04, 14.56, 15.08, 15.61, 16.15, 16.7, 17.26, 17.81, 18.38, 18.95, 19.53, 20.11, 20.7, 21.3, 21.9, 22.51, 23.12, 23.73, 24.36, 24.98, 25.61, 26.25, 26.89, 27.54, 28.19, 28.84, 29.5, 30.16, 30.83, 31.5, 32.17, 32.84, 33.53, 34.21, 34.9, 35.59, 36.28, 36.97, 37.67, 38.37, 39.08, 39.79, 40.49, 41.2, 41.91, 42.63, 43.35, 44.07, 44.79, 45.51, 46.24, 46.96, 47.69, 48.42, 49.15, 49.88, 50.62, 51.35, 52.08, 52.82, 53.56, 54.29, 55.03, 55.77, 56.51, 57.25, 57.99, 58.73, 59.46, 60.21, 60.94, 61.68, 62.42, 63.16, 63.9, 64.63, 65.37, 66.1, 66.84, 67.57, 68.3, 69.04, 69.76, 70.49, 71.22, 71.94, 72.66, 73.38, 74.1, 74.81, 75.52, 76.23, 76.94, 77.64, 78.33, 79.03, 79.72, 80.4, 81.09, 81.76, 82.43, 83.1, 83.76, 84.42, 85.06, 85.71, 86.34, 86.97, 87.59, 88.19, 88.8, 89.39, 89.97, 90.54, 91.1, 91.65, 92.18, 92.71];
+const SPACING = 170, R = 52, HINGE = [R + 3.5, 0];
+const canvas = document.getElementById('c3d');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 1, 5000);
+camera.up.set(0,0,1);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x1a1d24, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(400,-500,700); scene.add(sun);
+const fill = new THREE.DirectionalLight(0x9fb7ff, 0.5); fill.position.set(-500,300,200); scene.add(fill);
+
+const grid = new THREE.GridHelper(900, 18, 0x2a313c, 0x1c222b); grid.rotation.x = Math.PI/2; grid.position.z = -64; scene.add(grid);
+
+const mats = {};
+function mat(color, opts={}){ return new THREE.MeshStandardMaterial({color, roughness:.55, metalness:.05, ...opts}); }
+const shellMats = [];
+function shellMat(color){ const m = mat(color,{roughness:.45}); shellMats.push(m); return m; }
+const C = {blue:0x3f6fd8, red:0xd9483b, mount:0x6f7782, light:0xf1efe9, base:0x8c939c, tube:0xe7dfcf, chute:0xf2b134, servo:0x4b5058, steel:0xc9ccd1};
+
+const loader = new STLLoader();
+const geoCache = {};
+function geo(name){ if(!geoCache[name]) geoCache[name] = new Promise((res,rej)=>loader.load('assets/models/'+name+'.stl', g=>{g.computeVertexNormals(); res(g);}, undefined, rej)); return geoCache[name]; }
+function basis(o, x, y, z){ const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(...x), new THREE.Vector3(...y), new THREE.Vector3(...z)); m.setPosition(...o); return m; }
+
+const chutes = [];
+const concepts = {};
+async function part(parent, name, material, matrix){
+  const mesh = new THREE.Mesh(await geo(name), material);
+  if (matrix){ mesh.matrixAutoUpdate = false; mesh.matrix.copy(matrix); }
+  parent.add(mesh); return mesh;
+}
+async function buildConcept(k, y){
+  const g = new THREE.Group(); g.position.y = y; scene.add(g);
+  const st = {group:g, t:0};
+  const shell = {blue: shellMat(C.blue), red: shellMat(C.red)};
+  await Promise.all([
+    part(g,'base_a',mat(C.base)), part(g,'tube_a',mat(C.tube,{roughness:.8})), part(g,'pin_a',mat(C.steel,{metalness:.6})),
+    part(g,'eye_a',mat(C.steel,{metalness:.6}), basis([14,-18,5],[1,0,0],[0,1,0],[0,0,1])),
+    part(g,'blue_'+k, shell.blue), part(g,'mount_'+k, mat(C.mount)),
+  ]);
+  const ch = await part(g,'chute_'+k, mat(C.chute,{roughness:.9})); chutes.push(ch);
+  const doorPivot = new THREE.Group(); doorPivot.position.set(HINGE[0],0,HINGE[1]); g.add(doorPivot);
+  const door = await part(doorPivot,'red_'+k, shell.red); door.matrixAutoUpdate=true; door.position.set(-HINGE[0],0,-HINGE[1]);
+  st.doorPivot = doorPivot;
+  if (k==='a' || k==='b'){
+    const o = k==='a' ? [-8,0,160] : [-9,0,155];
+    const sf = new THREE.Group(); sf.matrixAutoUpdate=false; sf.matrix.copy(basis(o,[0,0,-1],[0,1,0],[1,0,0])); g.add(sf);
+    await part(sf,'servo_a',mat(C.servo));
+    const hp = new THREE.Group(); sf.add(hp); st.hornPivot = hp;
+    await part(hp, k==='a'?'hook_a':'horn_b', mat(C.light));
+    await part(g,'spring_a',mat(C.steel,{metalness:.6}), basis([-14.5,0,210],[0,1,0],[0,0,1],[1,0,0]));
+    if (k==='b'){ st.pin = await part(g,'pull_b',mat(C.steel,{metalness:.6})); st.pin.matrixAutoUpdate=true; }
+  } else {
+    await part(g,'servo_c',mat(C.servo), basis([-11.2,18.6,18],[0,0,1],[1,0,0],[0,1,0]));
+    const cp = new THREE.Group(); cp.position.set(-11.2,0,18); g.add(cp); st.crankPivot = cp;
+    const cr = await part(cp,'crank_c',mat(C.light)); cr.matrixAutoUpdate=true; cr.position.set(11.2,0,-18);
+    st.link = await part(g,'link_c',mat(C.light)); st.link.matrixAutoUpdate=true;
+  }
+  concepts[k]=st; return st;
+}
+const P=[55.5,0], O=[-11.2,18], D0=[43.5,22], C0=[-29.059,15.749], RC=18;
+const THC = Math.atan2(C0[1]-O[1], C0[0]-O[0]);
+function rotXZ(p,c,b){ const x=p[0]-c[0], z=p[1]-c[1]; return [c[0]+x*Math.cos(b)+z*Math.sin(b), c[1]-x*Math.sin(b)+z*Math.cos(b)]; }
+const ease = s => s<0?0:s>1?1:s*s*(3-2*s);
+const clamp = s => Math.max(0,Math.min(1,s));
+function pose(k, t){
+  const st = concepts[k]; if(!st) return 0; st.t=t; const d2r=Math.PI/180; let door=0;
+  if (k==='a'){ st.hornPivot.rotation.z = -100*d2r*ease(t/0.25); door = 95*ease((t-0.25)/0.75); }
+  else if (k==='b'){ const s=ease(t/0.25); st.hornPivot.rotation.z=-60*d2r*s; st.pin.position.z=-15*s; door=95*ease((t-0.25)/0.75); }
+  else { const j = 172*clamp(t); const i=Math.floor(j), f=j-i; door = CTAB[Math.min(i,CTAB.length-1)]*(1-f)+CTAB[Math.min(i+1,CTAB.length-1)]*f;
+    st.crankPivot.rotation.y = j*d2r;
+    const a = THC - j*d2r, Cp=[O[0]+RC*Math.cos(a), O[1]+RC*Math.sin(a)], Dp=rotXZ(D0,P,door*d2r);
+    const psi = Math.atan2(D0[1]-C0[1],D0[0]-C0[0]) - Math.atan2(Dp[1]-Cp[1],Dp[0]-Cp[0]);
+    st.link.rotation.y = psi; const rc = rotXZ(C0,[0,0],psi); st.link.position.set(Cp[0]-rc[0],0,Cp[1]-rc[1]); }
+  st.doorPivot.rotation.y = door*d2r; return door;
+}
+
+let focus='all', view='iso';
+const targets = {all:[20,0,110], a:[20,-SPACING,120], b:[20,0,120], c:[20,SPACING,120]};
+function setCamera(){
+  const tg = new THREE.Vector3(...targets[focus]); const dist = focus==='all'?1150:720;
+  const dir = view==='inside' ? new THREE.Vector3(1,0,0.08) : view==='side' ? new THREE.Vector3(0,-1,0.12) : new THREE.Vector3(0.9,-1.1,0.7);
+  camera.position.copy(tg).add(dir.normalize().multiplyScalar(dist)); controls.target.copy(tg); controls.update();
+  for (const [k,st] of Object.entries(concepts)) st.group.visible = focus==='all' || k===focus;
+  shellMats.forEach(m=>{ m.transparent = ghost.checked || view==='inside'; m.opacity = view==='inside'?0.18:(ghost.checked?0.35:1); m.depthWrite=!m.transparent; m.needsUpdate=true; });
+}
+const ghost = document.getElementById('ghost');
+ghost.onchange = setCamera;
+document.getElementById('chute').onchange = e => chutes.forEach(c=>c.visible=e.target.checked);
+document.querySelectorAll('#segConcept button').forEach(b=>b.onclick=()=>pick(b.dataset.k));
+document.querySelectorAll('#segView button').forEach(b=>b.onclick=()=>{ view=b.dataset.v; document.querySelectorAll('#segView button').forEach(x=>x.classList.toggle('on',x===b)); setCamera(); });
+document.querySelectorAll('.card button.focus').forEach(b=>b.onclick=()=>{ pick(b.dataset.k); document.querySelector('.viewer').scrollIntoView({behavior:'smooth'}); });
+function pick(k){ focus=k; document.querySelectorAll('#segConcept button').forEach(x=>x.classList.toggle('on',x.dataset.k===k)); setCamera(); }
+
+const scrub = document.getElementById('scrub'), playBtn = document.getElementById('play'), readout = document.getElementById('readout');
+let T=0, dirn=0, last=performance.now();
+function applyT(){ const doors = ['a','b','c'].map(k=>pose(k,T)); scrub.value=Math.round(T*1000);
+  readout.textContent = focus==='all' ? `도어 A ${doors[0].toFixed(0)}° · B ${doors[1].toFixed(0)}° · C ${doors[2].toFixed(0)}°` : `도어 ${doors['abc'.indexOf(focus)].toFixed(0)}°`;
+  playBtn.textContent = T>0.5 ? '◀ 닫기' : '▶ 열기'; }
+scrub.oninput = ()=>{ dirn=0; T=scrub.value/1000; applyT(); };
+playBtn.onclick = ()=>{ dirn = T>0.5 ? -1 : 1; };
+
+function resize(){ const w=canvas.clientWidth, h=canvas.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize);
+function loop(now){ const dt=(now-last)/1000; last=now; if(dirn){ T+=dirn*dt/2.2; if(T>=1){T=1;dirn=0;} if(T<=0){T=0;dirn=0;} applyT(); } controls.update(); renderer.render(scene,camera); requestAnimationFrame(loop); }
+
+Promise.all([buildConcept('a',-SPACING), buildConcept('b',0), buildConcept('c',SPACING)]).then(()=>{
+  document.getElementById('loading').remove(); resize(); setCamera(); applyT(); requestAnimationFrame(loop);
+}).catch(e=>{ document.getElementById('loading').textContent='모델을 불러오지 못했습니다: '+e; });
+
+// comparison calculator
+const mom = document.getElementById('mom');
+function calc(){ const M=+mom.value, mu=0.3; const fa=M/170, fb=M/174, fc=M/22.8;
+  const na=mu*fa*9, nb=mu*fb*15, nc=fc*18*Math.sin(3*Math.PI/180); const t90=176.5, t996=921.8;
+  document.getElementById('momv').textContent=(M/1000).toFixed(2)+' N·m';
+  const fx=(v,d=1)=>v.toFixed(d), mg=v=>isFinite(v)?'약 '+(v>=10?v.toFixed(0):v.toFixed(1))+'배':'—';
+  fa_.textContent=fx(fa)+' N'; fb_.textContent=fx(fb)+' N'; fc_.textContent=fx(fc,0)+' N (링크)';
+  ma.textContent=mg(t90/na); mb.textContent=mg(t90/nb); mc.textContent=mg(t996/nc); }
+const fa_=document.getElementById('fa'), fb_=document.getElementById('fb'), fc_=document.getElementById('fc');
+const ma=document.getElementById('ma'), mb=document.getElementById('mb'), mc=document.getElementById('mc');
+mom.oninput=calc; calc();
+
+const files=[['bulkhead_base','공통 · 베이스 벌크헤드 (×1)'],
+ ['A_fixed_shell_blue','A · 고정 쉘'],['A_door_shell_red','A · 도어 쉘'],['A_servo_mount','A · 서보 마운트'],['A_rotary_hook','A · 회전 훅'],
+ ['B_fixed_shell_blue','B · 고정 쉘'],['B_door_shell_red','B · 도어 쉘'],['B_servo_mount','B · 서보 마운트(핀 가이드)'],['B_pull_horn','B · 풀링 혼'],
+ ['C_fixed_shell_blue','C · 고정 쉘'],['C_door_shell_red','C · 도어 쉘'],['C_servo_mount','C · 서보 마운트(스토퍼)'],['C_crank','C · 크랭크'],['C_drive_link','C · 구동 링크']];
+document.getElementById('files').innerHTML = files.map(([f,l])=>`<a href="files/print/${f}.stl" download>${l}<span>STL</span></a>`).join('');
+</script>
+</body>
+</html>
