@@ -7,7 +7,8 @@
 | 페이지 | 내용 |
 |---|---|
 | `mechanism.html` | 노즈콘 분리 메커니즘 3안 (A 회전 후크 래치, B 핀 풀러, C 오버센터 링크): 3D 결합 구조, 열림 애니메이션, 안별 비교 |
-| `avionics/` | 에비오닉스 rev.1: 회로도 2장, 원형 PCB 2장 3D 레이어 뷰어, 지상국 연동 시뮬레이션 |
+| `avionics/` | 에비오닉스 FC rev1.1 / PWR rev1.0: 회로도 2장, 원형 PCB 2장 3D 레이어 뷰어(실제 거버 실크), BOM(LCSC 번호), 지상국 연동 시뮬레이션 |
+| `files/avionics/` | KiCad 7 프로젝트(FC·PWR), JLCPCB 주문 파일(거버·BOM·CPL·회로도·조립도), 주문·조립 README |
 
 파일
 - `assets/models/`: 메커니즘 뷰어용 경량 STL, `files/print/`: 출력용 STL (PLA 기준)

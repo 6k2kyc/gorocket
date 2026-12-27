@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <title>GoRocket 에비오닉스 — 회로도 · PCB 3D · 지상국 시뮬레이터</title>
-<meta name="claude:search" content="로켓 에비오닉스 회로도 원형 PCB 3D 레이어 뷰어 LoRa 지상국 시뮬레이터 낙하산 사출 Raspberry Pi Pico E22-900T22S BMP390 WT901 MG90S 18650">
+<meta name="claude:search" content="로켓 에비오닉스 회로도 원형 PCB 3D 레이어 뷰어 LoRa 지상국 시뮬레이터 낙하산 사출 Raspberry Pi Pico E22-900T22S BMP390 WT901 MG90S 18650 KiCad JLCPCB 제작 파일">
 <style>
 :root{
   --bg:#0b0f17;--panel:#111826;--panel2:#0e1521;--line:#223049;--line2:#2c3b57;
@@ -147,6 +147,7 @@ details.bom summary{cursor:pointer;font-weight:700}
 input[type=range]{width:100%;accent-color:var(--accent)}
 .stack{display:flex;flex-direction:column;gap:2px;font-size:11.5px}
 .stack div{display:flex;justify-content:space-between;border-radius:4px;padding:2px 8px}
+.make{margin-top:14px;padding:14px 16px}.make .dl{display:flex;flex-wrap:wrap;gap:8px}.make .dl a{padding:8px 12px;border-radius:10px;border:1px solid var(--line2);color:var(--text);text-decoration:none;font-size:13px;font-weight:600}.make .dl a:hover{border-color:var(--accent)}
 .drcok{display:flex;gap:10px;align-items:center}
 .drcok .big{font-size:22px;font-weight:800;color:var(--good)}
 
@@ -222,7 +223,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <body>
 <header class="top">
   <a class="homelink" href="../" title="테스트할 시스템 다시 고르기">← 처음 화면</a>
-  <div class="brand"><div class="logo">AV</div><div><h1>GoRocket 에비오닉스 rev.1</h1><p>교육용로켓 2팀 제어과 · 텔레메트리 + 낙하산 사출 비행 컴퓨터</p></div></div>
+  <div class="brand"><div class="logo">AV</div><div><h1>GoRocket 에비오닉스 · FC rev1.1 / PWR rev1.0</h1><p>교육용로켓 2팀 제어과 · 텔레메트리 + 낙하산 사출 비행 컴퓨터 · KiCad 제작본 (2026-12-28 JLCPCB 주문)</p></div></div>
   <nav class="tabs" role="tablist" aria-label="보기 선택">
     <button role="tab" data-tab="sch" aria-selected="true">① 회로도</button>
     <button role="tab" data-tab="pcb" aria-selected="false">② PCB 3D</button>
@@ -248,10 +249,28 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="grid4">
     <div class="card spec"><h4>MCU · Raspberry Pi Pico</h4><p>RP2040 133 MHz 듀얼코어. 센서 50 Hz 읽기, 사출 판단, 텔레메트리 5 Hz, microSD 기록</p></div>
     <div class="card spec"><h4>무선 · E22-900T22S</h4><p>920 MHz LoRa(SX1262), UART 투명 모드. 송신 13 dBm로 낮춰 국내 규정 준수. 소형 헬리컬 안테나</p></div>
-    <div class="card spec"><h4>센서 · BMP390 / WT901</h4><p>기압 고도(정점 감지 1차) + 9축 IMU(가속도·자세각). 둘 다 지상국 명령으로 영점·보정</p></div>
+    <div class="card spec"><h4>센서 · BMP390 모듈 / WT901</h4><p>기압 고도(정점 감지 1차, Adafruit BMP390 모듈을 FC 아랫면에 헤더로 장착, 주소 0x77) + 9축 IMU. 둘 다 지상국 명령으로 영점·보정</p></div>
     <div class="card spec"><h4>전원 · 18650 2직렬</h4><p>7.4 V → 5 V 강압 2개(로직용 상시, 서보용은 ARM 때만). 퓨즈·역전압·TVS 보호, 전압 감시</p></div>
   </div>
   <details class="card bom"><summary>부품 목록 (BOM) · <span id="bomCount"></span></summary><div style="overflow:auto;margin-top:8px"><table id="bom"></table></div></details>
+  <div class="card make">
+    <h3 style="margin:0 0 6px">제작 파일 (KiCad 7 · JLCPCB)</h3>
+    <p class="muted" style="margin:0 0 10px;font-size:13px">KiCad DRC 위반 0 · 미연결 0, 회로도↔PCB 패드 단위 일치. 주문 방법·조립 순서·통관은 README에 정리했습니다.</p>
+    <div class="dl">
+      <a href="../files/avionics/GoRocket_JLC_order_files.zip" download>JLC 주문 파일 (거버·BOM·CPL + 회로도·조립도 PDF)</a>
+      <a href="../files/avionics/GoRocket_FC_EasyEDA_KiCad.zip" download>FC rev1.1 KiCad 프로젝트</a>
+      <a href="../files/avionics/GoRocket_PWR_EasyEDA_KiCad.zip" download>PWR rev1.0 KiCad 프로젝트</a>
+      <a href="../files/avionics/README.md" target="_blank" rel="noopener">README (주문·조립 안내)</a>
+    </div>
+    <h4 style="margin:14px 0 4px">rev1.1에서 바뀐 점 (2026-12-28)</h4>
+    <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6">
+      <li><b>기압계</b>: BMP390 칩(LGA, JLC 재고 없음)과 C3·C4·R1·R2를 빼고 <b>Adafruit BMP390 모듈(#4816)</b>을 1×8 헤더로 FC 아랫면에 장착. 핀 1 VIN·3 GND·4 SCL·6 SDA, I2C 주소 <b>0x77</b></li>
+      <li><b>H4</b>: 모듈 고정용 M2.5 구멍 추가 (나일론 볼트 + 2.5 mm 스페이서). 모듈이 FC 아래 약 7.1 mm로 내려와 PWR까지 3.9 mm 여유, PWR J5 리드는 3 mm 이하로 자르기</li>
+      <li><b>PWR 실크</b>: GoRocket 캐릭터·워드마크와 <code>Sungmo Kim</code> 라벨</li>
+      <li><b>주문 때 바꾼 부품</b>: LED D3 C2289 · D4 C2286 · D5 C2288 · D7·D8 C2289, C38 330 µF 6.3 V SMD 전해(C48587229)</li>
+      <li><b>JLC 배치 보정</b>: CPL 회전값에 FC Q1 +180° · U6·BZ1 −90°, PWR U7·U8·Q2 +180°를 미리 반영</li>
+    </ul>
+  </div>
 </section>
 
 <!-- ======================= PCB 3D ======================= -->
@@ -545,7 +564,7 @@ const SCH = {
       <ul class="blocks" style="padding-left:18px;margin:0">
         <li><b>MCU</b> 피코를 기판에 바로 납땜. 배선이 엇갈리지 않게 핀을 배정: 아래쪽 핀 → IMU·서보·LoRa·SD, 위쪽 핀 → 기압계·LED·리셋·전압 감지</li>
         <li><b>LoRa</b> E22 모듈 + 전용 3.3 V LDO(송신 순간전류 분리) + 100 µF 탄탈. 안테나까지 50 Ω 선로, π 정합 자리</li>
-        <li><b>기압계</b> BMP390, I2C0. 고도와 정점 감지</li>
+        <li><b>기압계</b> Adafruit BMP390 모듈(#4816), I2C0 주소 0x77. FC 아랫면 Pico 밑에 1×8 헤더로 매달고 H4에 M2.5 볼트로 고정</li>
         <li><b>IMU</b> WT901, UART0. 기판 중심 근처, +Z가 로켓 축</li>
         <li><b>microSD</b> SPI1, 비행 원시 데이터 기록</li>
         <li><b>표시·부저</b> ARM·링크·전원 LED, 회수용 부저, 리셋 버튼, 확장 I2C 헤더</li>
@@ -560,13 +579,14 @@ const SCH = {
         <li><b>서보 5 V</b> 같은 강압 IC, EN을 비행 컴퓨터가 제어 → ARM 때만 서보 전원</li>
         <li><b>서보 출력</b> 2채널 (MG90S 1개 + 예비), 신호 220 Ω 직렬</li>
         <li><b>전압 감시</b> 배터리·서보 전원을 분압해 피코 ADC로</li>
+        <li><b>윗면 실크</b> GoRocket 캐릭터·워드마크, <code>GoRocket PWR rev1.0 | Sungmo Kim</code></li>
       </ul>`;
   },
 };
 const NETDESC = {
   GND: "공통 접지. 비행 컴퓨터는 In1 층 전체, 전원 기판은 양면 GND 면", "3V3": "피코 내부 레귤레이터 3.3 V (센서·LED)", "3V3_RF": "LoRa·SD 전용 3.3 V (AP2112K)",
   "5V_LOG": "로직용 5 V (상시)", "5V_SRV": "서보용 5 V (ARM 때만)", VIN: "보호 회로를 거친 배터리 전압 6.0~8.4 V", VSYS: "피코 전원 입력 (쇼트키 다이오드 뒤)",
-  SERVO_EN: "피코 GP4 → 서보 강압 EN. HIGH면 서보 전원 켜짐", SERVO1: "피코 GP2 PWM → 노즈콘 분리 서보", BARO_SDA: "I2C0 데이터 (BMP390)", BARO_SCL: "I2C0 클록 (BMP390)",
+  SERVO_EN: "피코 GP4 → 서보 강압 EN. HIGH면 서보 전원 켜짐", SERVO1: "피코 GP2 PWM → 노즈콘 분리 서보", BARO_SDA: "I2C0 데이터 (BMP390 모듈 SDI, 모듈 안 10 kΩ 풀업)", BARO_SCL: "I2C0 클록 (BMP390 모듈 SCK, 모듈 안 10 kΩ 풀업)",
   LORA_RXD: "피코 TX(GP8) → E22 RXD", LORA_TXD: "E22 TXD → 피코 RX(GP9)", LORA_AUX: "E22 송수신 중 표시 (LOW=바쁨)", IMU_RXD: "피코 TX(GP0) → WT901 RX", IMU_TXD: "WT901 TX → 피코 RX(GP1)",
   VBAT_SNS: "배터리 전압 ÷ 3.13 → 피코 ADC2", VSRV_SNS: "서보 전원 ÷ 2 → 피코 ADC0", RF_ANT: "E22 안테나 핀 50 Ω 선로", RF_FEED: "정합 회로 → 헬리컬 안테나",
 };
@@ -574,20 +594,20 @@ const NETDESC = {
 function buildBOM() {
   const rows = [];
   const pkgOf = c => {
-    const P = {U1: "Raspberry Pi Pico 모듈", U2: "E22-900T22S 모듈", U3: "LGA-10 2×2 mm", U4: "WT901 모듈", U5: "microSD 힌지형 소켓", U6: "SOT-23-5", U7: "SOT-23-6", U8: "SOT-23-6",
-      Q1: "SOT-23", Q2: "SOT-23", D1: "SOD-123", D2: "SOD-323", D6: "SMA", BZ1: "8.5 mm SMD 부저", L1: "5×5 mm 파워 인덕터", L2: "5×5 mm 파워 인덕터", C1: "탄탈 3528(B)", C38: "6.3 mm 폴리머",
+    const P = {U1: "Raspberry Pi Pico 모듈", U2: "E22-900T22S 모듈", U3: "Adafruit 모듈 25.4×17.8 mm (1×8 헤더, FC 아랫면)", U4: "WT901 모듈", U5: "microSD 힌지형 소켓", U6: "SOT-23-5", U7: "SOT-23-6", U8: "SOT-23-6",
+      Q1: "SOT-23", Q2: "SOT-23", D1: "SOD-123", D2: "SOD-323", D6: "SMA", BZ1: "8.5 mm SMD 부저", L1: "5×5 mm 파워 인덕터", L2: "5×5 mm 파워 인덕터", C1: "탄탈 3528(B)", C38: "SMD 전해 6.3×7.7 mm",
       SW1: "4×3 mm 택트 스위치", J1: "2×5 2.54 mm 소켓", J2: "2×5 2.54 mm 핀헤더", J3: "1×4 2.54 mm 핀헤더", J4: "JST-XH 2핀", J5: "JST-XH 2핀", J6: "1×3 2.54 mm 핀헤더", J7: "1×3 2.54 mm 핀헤더", ANT1: "920 MHz 헬리컬"};
     if (P[c.ref]) return P[c.ref];
     if (c.pins.length === 2) { const d = Math.hypot(c.pins[0].x - c.pins[1].x, c.pins[0].y - c.pins[1].y); return d < 1.2 ? "0402" : d < 1.75 ? "0603" : d < 2.4 ? "0805" : "1206"; }
     return "";
   };
-  for (const b of DATA.pcb.boards) for (const c of b.comps) rows.push({b: b.name === "FC" ? "비행 컴퓨터" : "전원", ref: c.ref, v: c.value, p: pkgOf(c), d: c.desc});
+  for (const b of DATA.pcb.boards) for (const c of b.comps) rows.push({b: b.name === "FC" ? "비행 컴퓨터" : "전원", ref: c.ref, v: c.value, p: pkgOf(c), d: c.desc, l: c.lcsc || "", h: c.how || ""});
   const groups = new Map();
-  for (const r of rows) { const k = r.b + "|" + r.v + "|" + r.p; if (!groups.has(k)) groups.set(k, {...r, refs: []}); groups.get(k).refs.push(r.ref); }
+  for (const r of rows) { const k = r.b + "|" + r.v + "|" + r.p + "|" + r.l; if (!groups.has(k)) groups.set(k, {...r, refs: []}); groups.get(k).refs.push(r.ref); }
   const nat = (a, b) => a.localeCompare(b, "en", {numeric: true});
   const list = [...groups.values()].sort((a, b) => a.b.localeCompare(b.b) || nat(a.refs[0], b.refs[0]));
-  $("#bom").innerHTML = `<thead><tr><th>기판</th><th>참조</th><th>값</th><th>패키지</th><th>수량</th><th>용도</th></tr></thead><tbody>` +
-    list.map(g => `<tr><td>${g.b}</td><td class="mono">${g.refs.sort(nat).join(", ")}</td><td>${esc(g.v)}</td><td>${esc(g.p)}</td><td>${g.refs.length}</td><td class="muted">${esc(g.d)}</td></tr>`).join("") + "</tbody>";
+  $("#bom").innerHTML = `<thead><tr><th>기판</th><th>참조</th><th>값</th><th>패키지</th><th>수량</th><th>LCSC</th><th>조립</th><th>용도</th></tr></thead><tbody>` +
+    list.map(g => `<tr><td>${g.b}</td><td class="mono">${g.refs.sort(nat).join(", ")}</td><td>${esc(g.v)}</td><td>${esc(g.p)}</td><td>${g.refs.length}</td><td class="mono">${esc(g.l)}</td><td style="white-space:nowrap">${esc(g.h)}</td><td class="muted">${esc(g.d)}</td></tr>`).join("") + "</tbody>";
   $("#bomCount").textContent = `${rows.length}개 부품, ${list.length}종`;
 }
 
@@ -743,6 +763,13 @@ const PCB = {
     B.group.add(B.silkTop, B.silkBot);
   },
   silk(b, bottom) {
+    if (b.silk) {
+      const tex = new THREE.TextureLoader().load(bottom ? b.silk.bot : b.silk.top); tex.anisotropy = 4;
+      const mat = new THREE.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4});
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(98, 98), mat);
+      pl.rotation.x = -Math.PI / 2; pl.position.y = bottom ? -0.06 : b.thickness + 0.06; pl.renderOrder = 2;
+      return pl;
+    }
     const N = 2048, S = 98, cv = document.createElement("canvas"); cv.width = cv.height = N;
     const x = cv.getContext("2d");
     const px = v => (v + S / 2) / S * N, py = v => (S / 2 - v) / S * N, mm = N / S;
@@ -763,7 +790,7 @@ const PCB = {
       x.save(); x.translate(px(c.x), py(ty)); if (bottom) x.scale(-1, 1); x.fillText(c.ref, 0, 0); x.restore();
     }
     x.font = `800 ${2.3 * mm}px sans-serif`;
-    const tt = b.name === "FC" ? ["GOROCKET AV-FC", "rev.1  2026-12"] : ["GOROCKET AV-PWR", "rev.1  2026-12"];
+    const tt = b.name === "FC" ? ["GOROCKET AV-FC", "rev1.1  2026-12"] : ["GOROCKET AV-PWR", "rev1.0  2026-12"];
     if (!bottom) { x.fillText(tt[0], px(b.name === "FC" ? -24 : 18), py(b.name === "FC" ? -38 : -26)); x.font = `600 ${1.5 * mm}px sans-serif`; x.fillText(tt[1], px(b.name === "FC" ? -24 : 18), py(b.name === "FC" ? -41.5 : -29.5)); }
     else {
       const mt = (t, xx, yy, f) => { x.save(); x.font = f; x.translate(px(xx), py(yy)); x.scale(-1, 1); x.fillText(t, 0, 0); x.restore(); };
@@ -794,7 +821,8 @@ const PCB = {
     const brass = new THREE.MeshStandardMaterial({color: 0xc9a449, metalness: 0.7, roughness: 0.35});
     const steel = new THREE.MeshStandardMaterial({color: 0xb8bcc4, metalness: 0.8, roughness: 0.3});
     this.standoffs = [];
-    for (const [x, y] of fc.holes) {
+    for (const [x, y, d] of fc.holes) {
+      if (d < 3) continue;
       const so = new THREE.Mesh(new THREE.CylinderGeometry(2.75, 2.75, DATA.pcb.standoff, 6), brass);
       so.userData.hole = [x, y]; M.add(so); this.standoffs.push(so);
       const hd = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.7, 1.8, 20), steel); hd.userData.head = [x, y]; M.add(hd); this.standoffs.push(hd);
@@ -946,7 +974,7 @@ const PCB = {
     const r = DATA.pcb.rules;
     $("#drcBox").innerHTML = `<div class="drcok"><span class="big">${total === 0 ? "✓ 0" : "⚠ " + total}</span><span class="muted" style="font-size:12.5px">${total === 0 ? "오류 없음 — 간격·가장자리·구멍·금지 구역·미연결·부품 겹침 검사 통과" : "오류가 있습니다"}</span></div>
       <table style="margin-top:8px"><thead><tr><th>기판</th><th>부품</th><th>신호</th><th>비아</th><th>배선 길이</th></tr></thead><tbody>${st}</tbody></table>
-      <div class="dim" style="font-size:11.5px;margin-top:6px">규칙: 선폭 ≥ ${r.track_min} mm, 간격 ≥ ${r.clearance} mm (전원 ${r.clearance_power}, GND 채움 ${r.clearance_pour}), 비아 ${r.via[0]}/${r.via[1]} mm, 가장자리 ≥ ${r.edge} mm. 직접 만든 자동 배선기·검사기 결과이며, 제작 전에는 KiCad DRC로 한 번 더 확인하세요.</div>`;
+      <div class="dim" style="font-size:11.5px;margin-top:6px">규칙: 선폭 ≥ ${r.track_min} mm, 간격 ≥ ${r.clearance} mm (전원 ${r.clearance_power}, GND 채움 ${r.clearance_pour}), 비아 ${r.via[0]}/${r.via[1]} mm, 가장자리 ≥ ${r.edge} mm. KiCad 7 DRC(JLC 표준 공정 규칙, 내층 4층은 0.09 mm까지)로 위반 0 · 미연결 0을 확인한 제작본입니다.</div>`;
   },
   /* ---------- camera ---------- */
   setView(v, instant) {
@@ -1117,6 +1145,15 @@ const COMP3D = {
     } else if (K === "tant") {
       add(this.box(W, D, Hh, 0xe0b000));
       add(this.box(0.6, D, Hh + 0.02, 0x7a5f00, -W / 2 + 0.5, 0, 0));
+    } else if (K === "module") {
+      const hz = m.hang || 0, dy = m.body_dy || 0;
+      add(this.box(20.4, 2.5, hz, 0x17181b, 0, 0, 0));
+      for (let i = 0; i < 8; i++) add(this.box(0.64, 0.64, hz + 3.0, 0xe0bf63, -8.89 + i * 2.54, 0, -1.6, {metalness: 0.3, roughness: 0.25}));
+      add(this.box(W, D, 1.6, 0x1b1b1d, 0, dy, hz));
+      add(this.box(2.0, 2.0, 0.8, 0xb3b7bd, 0, dy + 1.0, hz + 1.6, {metalness: 0.3, roughness: 0.3}));
+      add(this.box(2.9, 2.9, 1.1, 0x1d1e21, -3.5, dy + 3.5, hz + 1.6));
+      for (const sx of [-1, 1]) add(this.box(4.25, 6.0, 2.95, 0xf0ead8, sx * 10.03, dy, hz + 1.6, {roughness: 0.75}));
+      for (const sx of [-1, 1]) add(this.cyl(1.3, 1.62, 0xd8b45c, sx * 10.16, dy - 6.35, hz - 0.01, 20, {metalness: 0.4, roughness: 0.3}));
     } else if (K === "lga") {
       add(this.box(W, D, Hh, 0xb3b7bd, 0, 0, 0, {metalness: 0.3, roughness: 0.3}));
       add(this.cyl(0.18, 0.02, 0x111111, 0.4, 0.4, Hh, 12));
