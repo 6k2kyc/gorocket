@@ -11,7 +11,7 @@
 | `files/avionics/` | KiCad 7 프로젝트(FC·PWR), JLCPCB 주문 파일(거버·BOM·CPL·회로도·조립도), 주문·조립 README |
 
 파일
-- `assets/models/`: 메커니즘 뷰어용 경량 STL(최종안 1은 `final_*.stl`, 최종안 2는 `f2_*.stl`로 노즈콘 원본 STL에서 만든 경량본이며 출력용 아님), `files/print/`: 출력용 STL (PLA 기준)
+- `assets/models/`: 메커니즘 뷰어용 경량 STL(최종안 1은 `final_*.stl`, 최종안 2는 `f2_*.stl`로 3D 모델(닫힘 자세)에서 뽑은 경량본이며 출력용 아님), `files/print/`: 출력용 STL (PLA 기준)
 - `avionics/pcb.json`: 두 기판의 구리 층·부품·비아 데이터, `avionics/sch_*.svg`: 회로도
 - `assets/vendor/`: three.js (메커니즘 0.160 모듈, 에비오닉스 0.128) — 인터넷 연결 없이도 동작
 

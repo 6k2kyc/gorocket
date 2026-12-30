@@ -97,11 +97,11 @@ footer{max-width:1240px;margin:0 auto;padding:24px;color:var(--mute);font-size:1
     <div class="card" style="grid-column:1/-1;border-color:#e8743b"><span class="tag" style="background:#e8743b">최종안 2 · 푸셔 방식 보완안 · MG996R 1개</span><h3>크랭크·연결봉이 푸셔를 올리고, 링크 2개가 힌지 아래 레버를 밀어 양쪽을 엶</h3>
       <p class="note">팀 설계(노즈콘 원본 STL 형상, 힌지 x = ±48.7 mm, z = 12 mm)를 그대로 따릅니다. 받침판 아래 서보 받침에 MG996R을 눕혀 고정하고, 크랭크(반경 9.24 mm)와 연결봉(30.24 mm)이 푸셔를 가이드 봉 2개 위로 18.5 mm 밀어 올립니다. 푸셔 양 끝의 링크가 받침판 홈을 지나 각 반쪽의 레버 핀을 밀어 올리면 두 반쪽이 열립니다. 서보가 180°에 이르면 크랭크가 맨 위(상사점)에 서서 열린 채로 머뭅니다.</p>
       <div class="grid" style="margin-top:6px">
-        <ul><li><b>보완 1 · 열림 각 60° → 약 85°:</b> 레버 핀을 힌지 쪽으로 옮겼습니다(힌지에서 18.5 → 13.5 mm). 푸셔 핀은 x 31.5 → 34 mm, 링크는 24.8 → 26.7 mm로 바꿨습니다. 푸셔 행정과 서보 회전은 그대로라 받침판 아래 공간이 더 필요하지 않습니다.</li>
-          <li><b>보완 2 · 닫힘 잠금:</b> 원래는 크랭크가 정확히 맨 아래(하사점)에 서서, 진동이 오면 어느 쪽으로든 밀릴 수 있었습니다. 크랭크를 3° 더 돌려 빨간 크랭크 옆 받침의 스토퍼 블록에 닿게 해, 반쪽을 여는 힘이 크랭크를 스토퍼 쪽으로 누르도록 했습니다.</li>
-          <li><b>보완 3 · 힌지 쪽 아래 모서리 모따기 2 mm:</b> 85°까지 열 때 반쪽의 바깥 아래 모서리가 받침판 테두리에 닿지 않게 합니다. 레버 홈은 중심 x ±35.5 mm, 길이 17 mm로 옮겼습니다.</li></ul>
+        <ul><li><b>보완 1 · 열림 각 60° → 약 81°:</b> 레버 핀을 힌지 쪽으로 옮겼습니다(레버 핀 x 35.5, z 9.5 mm · 힌지에서 13.4 mm). 푸셔 핀은 x 28.5 mm, 링크는 약 32.3 mm입니다. 받침판 아래 숄더 링(반지름 38.7~47.7 mm)을 피하도록 잡은 값입니다. 푸셔 행정과 서보 회전은 그대로라 받침판 아래 공간이 더 필요하지 않습니다.</li>
+          <li><b>보완 2 · 닫힘 잠금:</b> 원래는 크랭크가 정확히 맨 아래(하사점)에 서서, 진동이 오면 어느 쪽으로든 밀릴 수 있었습니다. 크랭크를 3° 더 돌려 서보 받침 오른쪽(+x) 선반의 스토퍼 블록에 닿게 해, 반쪽을 여는 힘이 크랭크를 스토퍼 쪽으로 누르도록 했습니다.</li>
+          <li><b>보완 3 · 레버 홈 이동:</b> 받침판의 레버 홈을 중심 x ±35.5 mm, 길이 17 mm로 옮겼습니다. 받침판 힌지 자리가 이미 z 1.5 mm까지 파여 있어, 81°까지 열어도 반쪽 아래 모서리가 닿지 않습니다(모따기 불필요). 3D Builds 모델에서 서보 −3°→180° 전 구간 간섭 없음을 확인했습니다.</li></ul>
         <ul><li class="pro">서보가 맨 아래에 있고, 받침판 위에는 레버 끝만 올라와 낙하산 공간이 넓습니다.</li><li class="pro">가이드 봉 2개에 긴 블록이 달려, 한쪽만 걸려도 푸셔가 기울지 않습니다(원 설계 유지).</li>
-          <li class="con">레버 팔이 짧아져, 같은 모멘트에서 레버·링크 하중이 원 설계보다 약 1.5배 큽니다(모멘트 팔 15.5 → 10.1 mm). 레버와 링크는 PETG 채움 100%나 알루미늄을 권장합니다.</li><li class="con">크랭크 하중이 서보 출력축으로 바로 갑니다. 금속 혼을 쓰고, 출력축 쪽 받침을 단단히 해야 합니다.</li></ul>
+          <li class="con">레버 팔이 짧아져, 같은 모멘트에서 레버·링크 하중이 원 설계보다 약 1.3배 큽니다(모멘트 팔 15.5 → 약 12.3 mm). 레버와 링크는 PETG 채움 100%나 알루미늄을 권장합니다.</li><li class="con">크랭크 하중이 서보 출력축으로 바로 갑니다. 금속 혼을 쓰고, 출력축 쪽 받침을 단단히 해야 합니다.</li></ul>
       </div>
       <button class="focus" data-k="f2">3D로 보기</button></div>
     <div class="card" style="grid-column:1/-1;border-color:var(--c)"><span class="tag" style="background:var(--c)">최종안 1 · MG996R 1개</span><h3>스카치 요크 + 링크 2개로 두 도어를 동시에 밀어 엶 (C안 변경)</h3>
@@ -155,16 +155,16 @@ footer{max-width:1240px;margin:0 auto;padding:24px;color:var(--mute);font-size:1
       <tr><td>서보</td><td>MG90S (약 1.8 kg·cm)</td><td>MG90S (약 1.8 kg·cm)</td><td>MG996R (약 9.4 kg·cm)</td><td>MG996R 1개 (약 9.4 kg·cm)</td><td>MG996R 1개 (약 9.4 kg·cm)</td></tr>
       <tr><td>래치·링크 하중</td><td class="num" id="fa"></td><td class="num" id="fb"></td><td class="num" id="fc"></td><td class="num" id="ff"></td><td class="num" id="ff2"></td></tr>
       <tr><td>서보 토크 여유</td><td class="num" id="ma"></td><td class="num" id="mb"></td><td class="num" id="mc"></td><td class="num" id="mf"></td><td class="num" id="mf2"></td></tr>
-      <tr><td>기구 무게(서보 포함)</td><td class="num">약 24 g</td><td class="num">약 23 g</td><td class="num">약 61 g</td><td class="num">약 80 g (추정)</td><td class="num">약 110 g (추정)</td></tr>
-      <tr><td>여는 방식</td><td>킥 스프링</td><td>킥 스프링</td><td>서보가 직접(약 95°)</td><td>서보가 양쪽 도어를 직접(각 약 88°)</td><td>서보가 양쪽 반쪽을 직접(각 약 85°)</td></tr>
+      <tr><td>기구 무게(서보 포함)</td><td class="num">약 24 g</td><td class="num">약 23 g</td><td class="num">약 61 g</td><td class="num">약 80 g (추정)</td><td class="num">약 225 g (3D 모델, 서보·받침 포함)</td></tr>
+      <tr><td>여는 방식</td><td>킥 스프링</td><td>킥 스프링</td><td>서보가 직접(약 95°)</td><td>서보가 양쪽 도어를 직접(각 약 88°)</td><td>서보가 양쪽 반쪽을 직접(각 약 81°)</td></tr>
       <tr><td>전원 차단 시</td><td>서보 기어 마찰로 유지</td><td>핀이 잠김 유지</td><td>오버센터로 잠김 유지</td><td>하사점 오버센터로 잠김 유지</td><td>하사점 3° 오버센터 + 스토퍼</td></tr>
       <tr><td>다시 닫기</td><td>손으로</td><td>손으로</td><td>서보로 가능</td><td>서보로 가능</td><td>서보로 가능</td></tr>
     </tbody>
   </table>
-  <p class="note">손계산 추정치입니다. 마찰계수 0.3 가정. 하중 = 모멘트 ÷ 힌지에서 걸림점까지 거리(A 170 mm, B 174 mm, C는 링크의 모멘트 팔 22.8 mm, 최종안은 도어마다 레버에 대한 링크의 모멘트 팔 14.4 mm). 서보 필요 토크는 A: 마찰×9 mm, B: 마찰×15 mm, C: 링크 하중×크랭크 18 mm×sin3°, 최종안 1: 두 링크 하중의 수직 성분 합(링크 하중×0.80×2)×크랭크 18 mm×sin3°, 최종안 2: 링크 하중(모멘트 팔 10.1 mm)×0.99×2×크랭크 9.24 mm×sin3°. 최종안은 반쪽 두 개에 같은 모멘트가 걸린다고 봤습니다. 3.2 N·m는 외경 80 mm 기준 추정 1.46 N·m를 크기 비례로 환산한 값이며, 정점에서는 공력 하중이 거의 0입니다.</p>
+  <p class="note">손계산 추정치입니다. 마찰계수 0.3 가정. 하중 = 모멘트 ÷ 힌지에서 걸림점까지 거리(A 170 mm, B 174 mm, C는 링크의 모멘트 팔 22.8 mm, 최종안은 도어마다 레버에 대한 링크의 모멘트 팔 14.4 mm). 서보 필요 토크는 A: 마찰×9 mm, B: 마찰×15 mm, C: 링크 하중×크랭크 18 mm×sin3°, 최종안 1: 두 링크 하중의 수직 성분 합(링크 하중×0.80×2)×크랭크 18 mm×sin3°, 최종안 2: 링크 하중(모멘트 팔 12.34 mm)×0.98×2×크랭크 9.24 mm×sin3°. 최종안은 반쪽 두 개에 같은 모멘트가 걸린다고 봤습니다. 3.2 N·m는 외경 80 mm 기준 추정 1.46 N·m를 크기 비례로 환산한 값이며, 정점에서는 공력 하중이 거의 0입니다.</p>
 
   <h2>지상 사출 시험(시뮬레이션)</h2>
-  <p class="note">최종안 1·2는 이 페이지에서 물리 시뮬레이션을 하지 않았고, 위 3D는 기구학 계산으로 움직이는 애니메이션입니다. 아래는 이전 A·B·C안의 결과입니다. 로켓을 눕혀 도어가 아래를 보게 두고 서보 신호를 주면, 세 안 모두 도어가 완전히 열리고 낙하산이 쇼크코드에 매달려 빠졌습니다. C안은 다시 닫히는 것까지 확인했습니다. 킥 스프링 효과는 넣지 않았고 도어는 중력으로 열렸습니다. 도어가 끝까지 열려 멈출 때의 충격에서 A안 래치 암은 파단 추정치의 약 46%, B안 탭은 약 16%까지 올라갔습니다.</p>
+  <p class="note">최종안 1·2는 이 페이지에서 물리 시뮬레이션을 하지 않았고, 위 3D는 기구학 계산으로 움직이는 애니메이션입니다. 최종안 2는 별도 3D 모델에서 서보 −3°→180° 동작과 간섭을 확인했습니다(각 약 81° 열림). 아래는 이전 A·B·C안의 결과입니다. 로켓을 눕혀 도어가 아래를 보게 두고 서보 신호를 주면, 세 안 모두 도어가 완전히 열리고 낙하산이 쇼크코드에 매달려 빠졌습니다. C안은 다시 닫히는 것까지 확인했습니다. 킥 스프링 효과는 넣지 않았고 도어는 중력으로 열렸습니다. 도어가 끝까지 열려 멈출 때의 충격에서 A안 래치 암은 파단 추정치의 약 46%, B안 탭은 약 16%까지 올라갔습니다.</p>
 
   <h2>출력 파일 (STL)</h2>
   <div class="files" id="files"></div>
@@ -266,7 +266,10 @@ async function buildFinal(y){
   Object.assign(st,{pr,pl,cp}); concepts.f=st; return st;
 }
 // 최종안 2: 푸셔 방식 보완안 (성모님 설계 기반, 노즈콘 원본 형상). 힌지 (±48.7, 12)
-const G2 = {H:[48.7,12], L0:[37.5,4.5], PX:34, PZ0:-22, TH:9.24, CR:30.24, ZC:-43, LK:26.730, A0:-3};
+// 부품 STL(f2_*)은 3D Builds 모델의 닫힘 자세(서보 -3°)에서 뽑은 것: 크랭크·연결봉·링크·푸셔는 각자 기준 좌표계
+const G2 = {H:[48.7,12], L0:[35.5,9.5], PX:28.5, PZ0:-22, TH:9.24, CR:30.24, ZC:-43, A0:-3};
+// 링크 길이는 닫힘(서보 -3°) 형상에서 계산: 약 32.27 mm
+G2.LK = Math.hypot(G2.L0[0]-G2.PX, G2.L0[1]-(G2.ZC - G2.TH*Math.cos(G2.A0*Math.PI/180) + Math.sqrt(G2.CR*G2.CR - (G2.TH*Math.sin(G2.A0*Math.PI/180))**2)));
 async function buildFinal2(y){
   const g = new THREE.Group(); g.position.y = y; scene.add(g);
   const st = {group:g, t:0};
@@ -274,7 +277,7 @@ async function buildFinal2(y){
   await Promise.all([
     part(g,'f2_base',housingMat(0xc9ccd1)), part(g,'f2_tube',housingMat(C.tube,{roughness:.8})),
     part(g,'f2_cradle',housingMat(0x7d8792)), part(g,'f2_rods',steel), part(g,'f2_hinge_base',steel),
-    part(g,'servo_c',mat(C.servo), basis([0,6,G2.ZC],[1,0,0],[0,0,-1],[0,1,0])),
+    part(g,'f2_servo',mat(C.servo)),
   ]);
   const ch = await part(g,'f2_chute',mat(C.chute,{roughness:.9})); chutes.push(ch);
   const mk = async (side) => {
@@ -303,8 +306,8 @@ function f2Phi(zp){
 function poseFinal2(t){
   const st = concepts.f2; if(!st) return [0,0]; const d2r=Math.PI/180;
   const th = (G2.A0 + 183*clamp(t))*d2r, zp = f2Pz(th), ph = f2Phi(zp), l = f2L(ph);
-  st.crank.rotation.y = -th;
-  const cx = G2.TH*Math.sin(th), cz = G2.ZC - G2.TH*Math.cos(th);
+  st.crank.rotation.y = th; // 서보 +회전 = 크랭크 핀이 -x 쪽으로
+  const cx = -G2.TH*Math.sin(th), cz = G2.ZC - G2.TH*Math.cos(th);
   st.rod.position.set(cx,0,cz); st.rod.rotation.y = Math.PI/2 - Math.atan2(zp-cz, 0-cx);
   st.pusher.position.set(0,0,zp-G2.PZ0);
   st.pr.rotation.y = ph; st.pl.rotation.y = -ph;
@@ -367,7 +370,7 @@ function pick(k){ focus=k; document.querySelectorAll('#segConcept button').forEa
 const scrub = document.getElementById('scrub'), playBtn = document.getElementById('play'), readout = document.getElementById('readout');
 let T=0, dirn=0, last=performance.now();
 function applyT(){ const doors = ['a','b','c'].map(k=>pose(k,T)); const df = poseFinal(T), d2 = poseFinal2(T); scrub.value=Math.round(T*1000);
-  readout.textContent = focus==='all' ? `A ${doors[0].toFixed(0)}° · B ${doors[1].toFixed(0)}° · C ${doors[2].toFixed(0)}° · 최종1 ${df.toFixed(0)}° · 최종2 ${d2[0].toFixed(0)}°` : focus==='f2' ? `양쪽 반쪽 ${d2[0].toFixed(0)}° · 서보 ${(d2[1]+3).toFixed(0)}°` : focus==='f' ? `양쪽 도어 ${df.toFixed(0)}° · 크랭크 ${(183*T).toFixed(0)}°` : `도어 ${doors['abc'.indexOf(focus)].toFixed(0)}°`;
+  readout.textContent = focus==='all' ? `A ${doors[0].toFixed(0)}° · B ${doors[1].toFixed(0)}° · C ${doors[2].toFixed(0)}° · 최종1 ${df.toFixed(0)}° · 최종2 ${d2[0].toFixed(0)}°` : focus==='f2' ? `양쪽 반쪽 ${d2[0].toFixed(0)}° · 서보 ${d2[1].toFixed(0)}°` : focus==='f' ? `양쪽 도어 ${df.toFixed(0)}° · 크랭크 ${(183*T).toFixed(0)}°` : `도어 ${doors['abc'.indexOf(focus)].toFixed(0)}°`;
   playBtn.textContent = T>0.5 ? '◀ 닫기' : '▶ 열기'; }
 scrub.oninput = ()=>{ dirn=0; T=scrub.value/1000; applyT(); };
 playBtn.onclick = ()=>{ dirn = T>0.5 ? -1 : 1; };
@@ -389,7 +392,7 @@ function calc(){ const M=+mom.value, mu=0.3; const fa=M/170, fb=M/174, fc=M/22.8
   fa_.textContent=fx(fa)+' N'; fb_.textContent=fx(fb)+' N'; fc_.textContent=fx(fc,0)+' N (링크)';
   ma.textContent=mg(t90/na); mb.textContent=mg(t90/nb); mc.textContent=mg(t996/nc);
   const ff=M/14.4, nf=2*0.80*ff*18*Math.sin(3*Math.PI/180); ff_.textContent=fx(ff,0)+' N × 2 (링크)'; mf.textContent=mg(t996/nf);
-  const f2=M/10.12, n2=2*0.991*f2*9.24*Math.sin(3*Math.PI/180); ff2.textContent=fx(f2,0)+' N × 2 (링크)'; mf2.textContent=mg(t996/n2); }
+  const f2=M/12.34, n2=2*0.976*f2*9.24*Math.sin(3*Math.PI/180); ff2.textContent=fx(f2,0)+' N × 2 (링크)'; mf2.textContent=mg(t996/n2); }
 const fa_=document.getElementById('fa'), fb_=document.getElementById('fb'), fc_=document.getElementById('fc');
 const ma=document.getElementById('ma'), mb=document.getElementById('mb'), mc=document.getElementById('mc');
 const ff_=document.getElementById('ff'), mf=document.getElementById('mf'), ff2=document.getElementById('ff2'), mf2=document.getElementById('mf2');
