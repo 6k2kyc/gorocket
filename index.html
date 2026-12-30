@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <title>GoRocket · 무엇을 테스트할까요?</title>
-<meta name="description" content="교육용로켓 2팀 제어과 — 노즈콘 분리 메커니즘 3안과 에비오닉스 FC rev1.1·PWR rev1.0(회로도·PCB 3D·제작 파일·지상국 시뮬레이션)">
+<meta name="description" content="교육용로켓 2팀 제어과 — 노즈콘 분리 메커니즘 최종안·3안과 에비오닉스 FC rev1.1·PWR rev1.0(회로도·PCB 3D·제작 파일·지상국 시뮬레이션)">
 <style>
 :root{
   --bg:#0b0f17;--panel:#111826;--panel2:#0e1521;--line:#223049;--line2:#2c3b57;
@@ -63,24 +63,25 @@ footer{padding:26px 0 40px;color:var(--text3);font-size:13px;display:flex;gap:14
 <header>
   <div class="kicker"><span class="logo">GR</span>GoRocket · 교육용로켓 2팀 제어과</div>
   <h1>무엇을 테스트할까요?</h1>
-  <p class="lead">노즈콘 사출 메커니즘(기존)과 에비오닉스 FC rev1.1(JLCPCB로 주문한 비행 컴퓨터 제작본) 중 하나를 골라 바로 실행하세요. 각 페이지 왼쪽 위의 ‘처음 화면’으로 언제든 돌아올 수 있습니다.</p>
+  <p class="lead">노즈콘 사출 메커니즘(최종안: 양쪽 개방)과 에비오닉스 FC rev1.1(JLCPCB로 주문한 비행 컴퓨터 제작본) 중 하나를 골라 바로 실행하세요. 각 페이지 왼쪽 위의 ‘처음 화면’으로 언제든 돌아올 수 있습니다.</p>
 </header>
 
 <main>
   <div class="grid">
     <article class="card">
-      <div class="thumb"><img src="assets/thumbs/mechanism.jpg" alt="노즈콘 분리 메커니즘 3안의 3D 화면" loading="lazy"></div>
+      <div class="thumb"><img src="assets/thumbs/mechanism.jpg" alt="노즈콘 분리 메커니즘 최종안의 3D 화면: 두 반쪽이 양쪽으로 열림" loading="lazy"></div>
       <div class="body">
-        <div class="tags"><span class="tag old">사출 메커니즘 · 기존</span><span class="tag">3D 설계</span></div>
-        <h2>노즈콘 분리 메커니즘 3안</h2>
-        <p class="desc">타원형 노즈콘을 반으로 나눠 블루 쉘은 고정하고, 서보로 레드 도어를 풀어 낙하산을 꺼냅니다.</p>
+        <div class="tags"><span class="tag new">NEW · 최종안</span><span class="tag">사출 메커니즘 · 3D 설계</span></div>
+        <h2>노즈콘 분리 메커니즘 · 최종안</h2>
+        <p class="desc">타원형 노즈콘을 좌우 반쪽으로 나눠 두 쪽 모두 양쪽으로 열고, 맨 아래의 서보 1개가 스프링 없이 직접 밀어 낙하산을 꺼냅니다.</p>
         <ul>
+          <li><b>최종안</b> 양쪽 개방, 스카치 요크·링크 직접 구동 <span>· MG996R 1개</span></li>
           <li>A안 회전 후크 래치 <span>· MG90S</span></li>
           <li>B안 핀 풀러 <span>· MG90S</span></li>
           <li>C안 오버센터 크랭크·링크 <span>· MG996R</span></li>
         </ul>
         <div class="feat"><span>3D 결합 구조</span><span>열림 애니메이션</span><span>안별 비교·서보 여유 계산</span><span>출력용 STL</span></div>
-        <a class="cta old" href="mechanism.html">메커니즘 열기 →</a>
+        <a class="cta" href="mechanism.html">메커니즘 열기 →</a>
       </div>
     </article>
 
@@ -105,7 +106,7 @@ footer{padding:26px 0 40px;color:var(--text3);font-size:13px;display:flex;gap:14
   </div>
 
   <div class="link">
-    <div class="flow"><span>에비오닉스</span><i>→ 서보 신호 (전원 기판 J6)</i><span>MG90S</span><i>→ 래치 해제</i><span>노즈콘 도어 열림</span><i>→</i><span>낙하산 사출</span></div>
+    <div class="flow"><span>에비오닉스</span><i>→ 서보 신호 (전원 기판 J6)</i><span>MG996R</span><i>→ 요크·링크가 밀어 올림</i><span>노즈콘 양쪽 도어 열림</span><i>→</i><span>낙하산 사출</span></div>
   </div>
 </main>
 
